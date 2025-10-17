@@ -3,11 +3,11 @@ ECE1778H F1 Creative Applications for Mobile Devices 2025 Fall Project
 
 ## Team Members
 - **Team Member**: Yuye(Allen) Huang \
-  **Student Number**: 1006663905 \
+  **Student Number**: 1006663905
 - **Team Member**: Siyu(Jasmine) Shao \
-  **Student Number**: 1007147204 \
+  **Student Number**: 1007147204
 - **Team Member**: Boyan(Anna) Liang \
-  **Student Number**: 1007030650 \
+  **Student Number**: 1007030650
 
 # Motivation
 
