@@ -1,5 +1,5 @@
-# ECE1778-F1-2025F-Collaborative-Task-Manager
-ECE1778H F1 Creative Applications for Mobile Devices 2025 Fall Project
+# ECE1778-2025F-Collaborative-Task-Manager
+ECE1778H Creative Applications for Mobile Devices 2025 Fall Project
 
 ## Team Members
 - **Team Member**: Yuye(Allen) Huang \
