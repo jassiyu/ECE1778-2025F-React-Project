@@ -1,1 +1,85 @@
-# ECE1778-2025F-React-Project
+# Key Features
+
+The following feature set outlines how the project’s objectives will be achieved through the effective use of core React Native and Expo technologies. The features are divided into core and advanced components to reflect a structured, incremental development approach.
+
+## Core Features
+
+### 1. Navigation Structure
+The app will implement navigation using [React Navigation](https://reactnavigation.org/), combining a Stack and Tab Navigator to connect screens such as Home, Add Task, and Task Details. This ensures a smooth and intuitive user experience while demonstrating structured multi-screen navigation in React Native.
+
+### 2. State Management and Persistence
+Global task data will be managed with the [React Context API](https://react.dev/reference/react/useContext) and stored locally using AsyncStorage. The Context API maintains reactive in-memory state across screens, while AsyncStorage ensures that data persists between sessions, allowing users to keep their tasks after closing or restarting the app. This hybrid setup enables offline access and a responsive user experience without requiring a constant network connection.
+
+### 3. Notification Setup
+To enhance user engagement, the app will integrate [Expo Notifications](https://docs.expo.dev/versions/latest/sdk/notifications/) for scheduling local reminders when tasks are due soon. This demonstrates the use of a core Expo API and adds meaningful mobile functionality without requiring a backend notification service.
+
+### 4. Backend Integration
+A mock REST API created with [JSON Server](https://github.com/typicode/json-server) will simulate backend functionality by providing task categories and sample data in JSON format. This setup allows the app to demonstrate fundamental backend communication and asynchronous data handling in a controlled environment. It serves as the foundation for the advanced integration of live third-party APIs introduced in later development stages.
+
+### 5. Deployment Plan
+The application will be built and deployed using [Expo EAS Build](https://docs.expo.dev/eas/), targeting both Android and iOS. This tool simplifies the packaging and distribution process, ensuring the project meets deployment requirements efficiently within the course timeline.
+
+## Advanced Features
+
+### 1. Photo Attachment via Expo Camera
+The app will allow users to attach photos to their tasks by capturing images directly using the device camera. This will be implemented with the [Expo Camera API](https://docs.expo.dev/versions/latest/sdk/camera), which provides camera preview, permission handling, and photo capture functionalities within React Native. Once a photo is taken, its URI will be stored in the app’s state and displayed in the task details screen using the built-in `<Image>` component. This feature enhances interactivity and demonstrates integration with native device capabilities.
+
+### 2. Integration with External Services (Dynamic APIs)
+To enrich the app’s content and demonstrate external API integration, the project will connect to third-party APIs such as weather, calendar, or news APIs. For instance, weather data can be fetched and displayed to help users plan tasks around weather conditions. This will be implemented using the JavaScript `fetch()` method or [Axios](https://axios-http.com/docs/intro), handling both asynchronous calls and error management. This integration fulfills the course requirement of dynamic data retrieval from an external REST API, showcasing backend communication and UI reactivity.
+
+### 3. User Authentication
+The app will incorporate user authentication to support secure and personalized user experiences. Using [Firebase Authentication](https://firebase.google.com/docs) or [Supabase Auth](https://supabase.com/docs/guides), users can register and log in with email and password credentials. Auth tokens will be securely stored locally with AsyncStorage to persist sessions. This feature highlights the implementation of external backend services and secure user management.
+
+### 4. Social Sharing
+Users will be able to share their completed tasks or motivational updates via the native sharing interface. This will leverage the [React Native Share API](https://supabase.com/docs/guides), enabling quick content sharing across apps such as Messages, Email, or social media platforms. Integrating this feature demonstrates proficiency in using native APIs to enhance user engagement and community interaction, providing users with a sense of accomplishment and connectivity.
+
+## Project Scope and Feasibility
+The project aims to deliver a complete and polished task management application that effectively utilizes React Native and Expo frameworks while maintaining a realistic development scope. The app combines essential functionalities such as navigation, data persistence, notifications, and backend integration to meet the course’s core technical requirements.
+
+The inclusion of advanced features, photo attachments through Expo Camera, integration with external APIs, user authentication, and social sharing enhances the app’s interactivity and complexity without exceeding the feasible workload for the project timeline. Each feature is modular and designed to integrate smoothly with the existing system architecture, ensuring that the development process remains maintainable and low-risk.
+
+By leveraging reliable and well-documented technologies such as React Native, Expo and Firebase/Supabase Authentication, the team ensures stability and scalability in both frontend and backend components. The scope remains well-balanced, ambitious enough to showcase technical proficiency with advanced APIs and mobile frameworks, yet achievable within the course duration.
+
+# **Tentative Plan**
+
+Our team will collaborate following a structured and time-bound development schedule to ensure smooth progress, comprehensive feature coverage, and timely completion.  
+Tasks are divided into **Design**, **Frontend**, **Backend / Integration**, **Testing and Integration**, and **Deployment and Presentation**, aligning with course deliverables and ensuring balanced workload distribution across members.
+
+---
+
+## **Task Details**
+
+| **Category** | **Description** |
+|---------------|----------------|
+| **Design** | 1. Define app architecture, navigation flow, and screen wireframes (Home, Add Task, Task Details, Profile).<br>2. Specify TypeScript types for components, navigation props, and data models.<br>3. Design global Context API structure for task and authentication states.<br>4. Plan integration of local persistence using AsyncStorage.<br>5. Determine API endpoints for mock REST API and third-party services (e.g., weather/news API).<br>6. Design Firebase/Supabase Authentication structure for future user login integration.<br>7. Set up development environment and Git repository with Expo and TypeScript. |
+| **Frontend** | 1. Develop core UI components using React Native and Expo.<br>2. Implement Stack and Tab Navigation with TypeScript typing for screen transitions.<br>3. Build screens:<br> a. Home screen with FlatList displaying tasks.<br> b. Add/Edit Task screen with form validation and due date picker.<br> c. Task Details screen showing task info, image (if attached), and share button.<br>4. Integrate Expo Camera for photo attachment.<br>5. Connect frontend with mock REST API for fetching categories and dynamic data. |
+| **Backend / Integration** | 1. Create and configure a mock REST API using JSON Server for development testing.<br>2. Implement API requests using `fetch` or Axios with async/await and error handling.<br>3. Set up Firebase or Supabase Authentication for email/password login.<br>4. Store authentication tokens securely using AsyncStorage.<br>5. Enable image uploads and storage using Firebase Storage or Expo FileSystem.<br>6. Implement Expo Notifications for task reminders and user engagement. |
+| **Testing and Integration** | 1. Perform unit and integration testing across all major components.<br> a. Validate navigation flows and prop passing.<br> b. Test AsyncStorage read/write reliability.<br> c. Verify correct handling of API responses and errors.<br>2. Conduct manual testing on Android and iOS simulators.<br>3. Validate advanced features — camera, sharing, notifications, authentication — in integrated environment.<br>4. Optimize performance (reduce render time, API latency, memory usage). |
+| **Deployment and Presentation** | 1. Configure Expo EAS Build pipeline for Android and iOS testing.<br>2. Generate APK or Expo Go build for team and instructor testing.<br>3. Conduct final bug fixes and usability refinements.<br>4. Prepare project presentation slides and demo video.<br>5. Submit documentation including feature summary, implementation details, and code repository link. |
+
+---
+
+## **Team Responsibilities**
+
+| **Category** | **Task Description** | **Anna** | **Jasmine** | **Allen** |
+|---------------|----------------------|-----------|--------------|-----------|
+| **Design** | App structure, screen flow, and UI layout planning | ✓ | ✓ |   |
+| **Frontend** | Navigation setup (Stack + Tab), React Native UI (Task List, Add Task, Details) | ✓ | ✓ |   |
+| **Backend / Integration** | REST API setup, Firebase Authentication, API linking, and AsyncStorage integration |   |   | ✓ |
+| **Advanced Features** | Camera API, Social Sharing, External API connection, and Auth implementation |   |   | ✓ |
+| **State Management** | Context API, Reducer structure, and type definitions | ✓ |   | ✓ |
+| **Testing** | Frontend testing and bug reporting | ✓ | ✓ | ✓ |
+| **Deployment** | EAS Build configuration, packaging, and final presentation |   | ✓ | ✓ |
+
+---
+
+## **Timeline**
+
+| **Week** | **Tasks** |
+|-----------|-----------|
+| **Week 1** | • Set up Git repository and Expo TypeScript project.<br>• Define navigation routes and screen structure.<br>• Design Context API structure for global state.<br>• Set up mock REST API (JSON Server). |
+| **Week 2** | • Implement Home and Add Task screens with FlatList and input form.<br>• Integrate AsyncStorage for persistent task storage.<br>• Connect to mock REST API to fetch categories.<br>• Develop navigation between Home and Task Details. |
+| **Week 3** | • Implement Expo Notifications for task reminders.<br>• Integrate Expo Camera for photo attachment to tasks.<br>• Test image storage and display in Task Details.<br>• Refine form validation and task editing. |
+| **Week 4** | • Integrate Firebase/Supabase Authentication.<br>• Connect app with external API (e.g., weather/news API).<br>• Add social sharing functionality using React Native Share API.<br>• Optimize Context and AsyncStorage performance. |
+| **Week 5** | • Conduct full integration testing (Frontend + Backend + Advanced Features).<br>• Fix UI inconsistencies and responsiveness issues.<br>• Finalize EAS Build configuration for both platforms.<br>• Prepare presentation draft. |
+| **Week 6** | • Complete final testing and debugging.<br>• Record demo video and prepare slides.<br>• Conduct final presentation and submit build and documentation. |
