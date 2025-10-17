@@ -17,7 +17,7 @@ In recent years, the need for efficient and convenient mobile collaboration tool
 ## Problem Statement
 To bridge this gap, our project, Collaborative Task Manager, proposes a cross-platform (Android and IOS) mobile app that allows users to create, share, and manage team tasks efficiently, combining local persistence, device integration, and optional cloud collaboration within a simple and accessible interface.
 
-## Why the project worth pursuing
+## Why the Project Is Worth Pursuing
 From a business perspective, the Collaborative Task Manager goes beyond filling a functional gap, which focuses on market accessibility and product scalability. By emphasizing ease of use, native device features, and broad platform support, it targets an underserved segment between personal and enterprise-level tools. Its lightweight structure and low entry barrier make it suitable for widespread adoption among students, freelancers, and small teams, offering potential for commercial development or integration into larger productivity ecosystems.
 
 ## Target User
