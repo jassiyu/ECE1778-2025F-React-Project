@@ -1,3 +1,32 @@
+# Motivation
+
+## Background
+In recent years, the need for efficient and convenient mobile collaboration tools has grown rapidly, driven by the increasing number of student projects, small startups, and community teams. Effective coordination in these environments relies on transparent task distribution, progress visibility, and timely reminders. However, there remains a notable gap in existing mobile solutions: most task management apps are either designed for individual productivity or for large enterprise workflows, leaving small teams and informal groups without a simple, privacy-friendly, and device-integrated tool for real-time collaborative task management. For example, Google Tasks provides easy-to-use interfaces for individual scheduling but lacks shared task context, integrated reminders, or support for attaching media such as photos. Similarly, Microsoft To Do, while polished and widely adopted, also presents key limitations. It is tightly bound to the Microsoft 365 ecosystem and requires account authentication for even basic collaboration. This dependence on a single cloud platform reduces accessibility for informal teams or individual users seeking a lightweight, standalone tool.
+
+## Problem Statement
+To bridge this gap, our project, Collaborative Task Manager, proposes a cross-platform (Android and IOS) mobile app that allows users to create, share, and manage team tasks efficiently, combining local persistence, device integration, and optional cloud collaboration within a simple and accessible interface.
+
+## Why the project worth pursuing
+From a business perspective, the Collaborative Task Manager goes beyond filling a functional gap, which focuses on market accessibility and product scalability. By emphasizing ease of use, native device features, and broad platform support, it targets an underserved segment between personal and enterprise-level tools. Its lightweight structure and low entry barrier make it suitable for widespread adoption among students, freelancers, and small teams, offering potential for commercial development or integration into larger productivity ecosystems.
+
+## Target User
+The Collaborative Task Manager is designed for small groups and individuals who need an organized, mobile-friendly way to manage tasks and coordinate responsibilities. Its primary users include student project teams, small startups, and community organizers who want to share task updates, assign priorities, and receive reminders without relying on complex enterprise platforms. The app also serves individual users who prefer a simple, cross-platform tool for personal productivity, offering features such as due-date scheduling, photo or note attachments, and offline data access.
+
+# Objective
+The primary objective of the Collaborative Task Manager project is to design and develop a cross-platform mobile application that enables small teams and individual users to manage, share, and track tasks efficiently within a simple, intuitive, and privacy-conscious environment. Specifically, the project seeks to:
+
+- Develop a responsive and user-friendly mobile interface that supports seamless navigation and consistent task management across Android and iOS platforms.
+
+- Implement reliable local data persistence and synchronization so users can manage their tasks seamlessly, even without an internet connection.
+
+- Enhance task organization and accountability by supporting shared task lists, due dates, priority levels, and timely notifications.
+
+- Incorporate native mobile capabilities such as photo attachments to make task tracking more interactive and context-rich.
+
+- Demonstrate scalable backend interaction by enabling smooth data handling, secure user management, and integration with external services where appropriate.
+
+- Support collaboration and engagement through features like task sharing, user authentication, and optional cloud connectivity, ensuring usability for both teams and individual users.
+
 # Key Features
 
 The following feature set outlines how the project’s objectives will be achieved through the effective use of core React Native and Expo technologies. The features are divided into core and advanced components to reflect a structured, incremental development approach.
