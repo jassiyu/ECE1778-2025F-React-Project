@@ -18,12 +18,6 @@ export default function RootLayout() {
       <Stack
         screenOptions={
           {
-            // TODO: Configure header styling
-            // - Use colors.primary for background
-            // - Use colors.white for tint
-            // - Bold fontWeight for title
-            // - Center align the title
-            // - Set back button text to "Back"
             headerStyle: {backgroundColor: colors.primary},
             headerTintColor: colors.white,
             headerTitleStyle: {fontWeight: "bold"},

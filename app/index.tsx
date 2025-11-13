@@ -11,7 +11,7 @@ export default function HomeScreen() {
   const tasks = useSelector(selectTasks);
 
   return (
-    <View style={globalStyles.container} testID="container">
+    <View style={globalStyles.container}>
       <Text style={globalStyles.headerText}>Task Manager</Text>
 
       <PrimaryButton onPress={() => router.push("/add-edit")}>
