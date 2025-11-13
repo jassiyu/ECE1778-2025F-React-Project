@@ -13,7 +13,7 @@ export default function TaskCard({ task }: Props) {
       <Text style={styles.text}>Title: {task.title}</Text>
       {task.dueDate && <Text style={styles.text}>Due: {task.dueDate}</Text>}
       <Text style={styles.text}>
-        Status: {task.completed ? "Completed" : "Pending"}
+        Status: {task.completed ? "Completed" : "Ongoing"}
       </Text>
       {task.priority && <Text style={styles.text}>Priority: {task.priority}</Text>}
       {task.description && <Text style={styles.text}>{task.description}</Text>}

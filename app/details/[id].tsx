@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Image } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
 import { deleteTask, selectTaskById } from "../../features/tasks/taskSlice";
@@ -34,7 +34,21 @@ export default function DetailsScreen() {
   return (
     <View style={globalStyles.container}>
       <Text style={globalStyles.headerText}>Task Details</Text>
+
+      {/* Task text info (title, description, etc.) */}
       <TaskCard task={task} />
+
+      {/* Show attached photo if it exists */}
+      {task.imageUri && (
+        <View style={styles.imageWrapper}>
+          <Text style={styles.imageLabel}>Attached Photo:</Text>
+          <Image
+            source={{ uri: task.imageUri }}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        </View>
+      )}
 
       <View style={styles.buttons}>
         <ActionButton
@@ -67,5 +81,21 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
+  },
+  imageWrapper: {
+    marginTop: 16,
+    marginBottom: 8,
+    alignSelf: "stretch",
+  },
+  imageLabel: {
+    fontSize: 14,
+    marginBottom: 6,
+    color: "#555",
+  },
+  image: {
+    width: "100%",
+    height: 220,
+    borderRadius: 12,
+    backgroundColor: "#eee",
   },
 });
