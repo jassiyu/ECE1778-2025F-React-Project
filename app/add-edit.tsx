@@ -104,7 +104,7 @@ export default function AddEditScreen() {
       dispatch(addTask(payload));
     }
 
-    router.push("/");
+    router.back();
   };
 
   return (
