@@ -3,6 +3,7 @@ import {
   View,
   TextInput,
   Alert,
+  Modal,
   Text,
   Platform, 
   Pressable,
@@ -23,6 +24,19 @@ import PrimaryButton from "../components/PrimaryButton";
 import CameraButton from "../components/CameraButton";
 import DateTimePicker from "@react-native-community/datetimepicker";
 
+function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function getPriorityColor(priority: string) {
+  switch (priority) {
+    case "high": return "#EF4444"; // red
+    case "medium": return "#F59E0B"; // orange
+    case "low": return "#10B981"; // green
+    default: return colors.border;
+  }
+}
+
 export default function AddEditScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
@@ -40,6 +54,7 @@ export default function AddEditScreen() {
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
+  const [priorityModalVisible, setPriorityModalVisible] = useState(false);
   const [completed, setCompleted] = useState(task?.completed || false);
   const [imageUri, setImageUri] = useState<string | undefined>(
     task?.imageUri
@@ -140,13 +155,43 @@ export default function AddEditScreen() {
         </Pressable>
       )}
 
-      <TextInput
-        style={styles.input}
-        placeholder="Priority (low, medium, high)"
-        value={priority}
-        onChangeText={(text) => setPriority(text as "low" | "medium" | "high")}
-        placeholderTextColor={colors.placeholder}
-      />
+      <Text style={styles.label}>Priority:</Text>
+        <Pressable
+          onPress={() => setPriorityModalVisible(true)}
+          style={styles.dropdown}
+        >
+          <View style={styles.priorityRow}>
+            <View style={[styles.priorityDot, { backgroundColor: getPriorityColor(priority) }]} />
+            <Text style={styles.dropdownText}>{capitalize(priority)}</Text>
+          </View>
+        </Pressable>
+
+        <Modal
+          visible={priorityModalVisible}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setPriorityModalVisible(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContainer}>
+              {["low", "medium", "high"].map((level) => (
+                <Pressable
+                  key={level}
+                  style={styles.modalOption}
+                  onPress={() => {
+                    setPriority(level as "low" | "medium" | "high");
+                    setPriorityModalVisible(false);
+                  }}
+                >
+                  <View style={styles.priorityRow}>
+                    <View style={[styles.priorityDot, { backgroundColor: getPriorityColor(level) }]} />
+                    <Text style={styles.modalOptionText}>{capitalize(level)}</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </Modal>
 
       <View style={styles.row}>
         <Text style={styles.label}>Completed:</Text>
@@ -203,5 +248,52 @@ const styles = StyleSheet.create({
   clearButtonText: {
     color: colors.textPrimary,
     fontSize: 14,
+  },
+  dropdown: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 10,
+  },
+
+  dropdownText: {
+    fontSize: 16,
+    color: colors.textPrimary,
+  },
+
+  priorityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  priorityDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0, 0, 0, 0.4)",
+  },
+
+  modalContainer: {
+    backgroundColor: "#fff",
+    padding: 20,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+
+  modalOption: {
+    paddingVertical: 12,
+  },
+
+  modalOptionText: {
+    fontSize: 16,
+    color: colors.textPrimary,
   },
 });
