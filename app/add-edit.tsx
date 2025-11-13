@@ -4,8 +4,6 @@ import {
   TextInput,
   Alert,
   Text,
-  Platform,
-  Pressable,
   StyleSheet,
   Switch,
 } from "react-native";
@@ -21,7 +19,6 @@ import { globalStyles } from "../styles/globalStyles";
 import { colors } from "../constants/colors";
 import PrimaryButton from "../components/PrimaryButton";
 import CameraButton from "../components/CameraButton";
-import DateTimePicker from "@react-native-community/datetimepicker";
 
 export default function AddEditScreen() {
   const router = useRouter();
@@ -35,10 +32,7 @@ export default function AddEditScreen() {
 
   const [title, setTitle] = useState(task?.title || "");
   const [description, setDescription] = useState(task?.description || "");
-  const [dueDate, setDueDate] = useState<Date | undefined>(
-    task?.dueDate ? new Date(task.dueDate) : undefined
-  );
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [dueDate, setDueDate] = useState(task?.dueDate || "");
   const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [completed, setCompleted] = useState(task?.completed || false);
   const [imageUri, setImageUri] = useState<string | undefined>(
@@ -49,7 +43,7 @@ export default function AddEditScreen() {
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
-      setDueDate(task.dueDate ? new Date(task.dueDate) : undefined);
+      setDueDate(task.dueDate || "");
       setPriority(task.priority || "medium");
       setCompleted(task.completed);
       setImageUri(task.imageUri);
@@ -67,7 +61,7 @@ export default function AddEditScreen() {
     const payload = {
       title: trimmedTitle,
       description,
-      dueDate: dueDate ? dueDate.toISOString().split("T")[0] : "",
+      dueDate,
       priority,
       completed,
       imageUri,
@@ -105,30 +99,13 @@ export default function AddEditScreen() {
         multiline
       />
 
-      <Pressable onPress={() => setShowDatePicker(true)} style={styles.input}>
-        <Text style={styles.dateText}>
-          {dueDate ? dueDate.toISOString().split("T")[0] : "Select Due Date"}
-        </Text>
-      </Pressable>
-
-      {showDatePicker && (
-        <DateTimePicker
-          value={dueDate || new Date()}
-          mode="date"
-          display={Platform.OS === "ios" ? "inline" : "default"}
-          onChange={(event, selectedDate) => {
-            setShowDatePicker(false);
-            if (selectedDate) {
-              setDueDate(selectedDate);
-            }
-          }}
-        />
-      )}
-      {dueDate && (
-      <Pressable onPress={() => setDueDate(undefined)} style={styles.clearButton}>
-        <Text style={styles.clearButtonText}>Clear Date</Text>
-      </Pressable>
-    )}
+      <TextInput
+        style={styles.input}
+        placeholder="Due Date (e.g., 2025-11-15)"
+        value={dueDate}
+        onChangeText={setDueDate}
+        placeholderTextColor={colors.placeholder}
+      />
 
       <TextInput
         style={styles.input}
@@ -176,22 +153,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textPrimary,
     marginRight: 10,
-  },
-  dateText: {
-    fontSize: 16,
-    color: colors.textPrimary,
-  },
-  clearButton: {
-    marginBottom: 10,
-    alignSelf: "flex-end",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.border,
-    borderRadius: 8,
-  },
-
-  clearButtonText: {
-    color: colors.textPrimary,
-    fontSize: 14,
   },
 });
