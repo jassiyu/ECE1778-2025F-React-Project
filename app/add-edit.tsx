@@ -44,6 +44,7 @@ function getPriorityColor(priority: string) {
 
 const fullReminderOptions = [
   { label: "No reminder", value: null },
+  { label: "1 minutes before", value: 1 }, //for demo use
   { label: "15 minutes before", value: 15 },
   { label: "30 minutes before", value: 30 },
   { label: "1 hour before", value: 60 },
