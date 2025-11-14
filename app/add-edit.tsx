@@ -42,7 +42,7 @@ function getPriorityColor(priority: string) {
   }
 }
 
-const reminderOptions = [
+const fullReminderOptions = [
   { label: "No reminder", value: null },
   { label: "15 minutes before", value: 15 },
   { label: "30 minutes before", value: 30 },
@@ -53,6 +53,14 @@ const reminderOptions = [
   { label: "2 days before", value: 2880 },
   { label: "1 week before", value: 10080 },
 ];
+
+const dateOnlyReminderOptions = [
+  { label: "No reminder", value: null },
+  { label: "1 day before", value: 1440 },
+  { label: "2 days before", value: 2880 },
+  { label: "1 week before", value: 10080 },
+];
+
 
 export default function AddEditScreen() {
   const router = useRouter();
@@ -71,6 +79,7 @@ export default function AddEditScreen() {
     task?.dueDate ? new Date(task.dueDate) : undefined
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [enableTime, setEnableTime] = useState(true);
   const [priority, setPriority] = useState<"low" | "medium" | "high">(
     task?.priority || "medium"
   );
@@ -79,6 +88,7 @@ export default function AddEditScreen() {
   const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri ?? undefined);
   const [reminderOffset, setReminderOffset] = useState<number | null>(task?.reminderOffset ?? null); // default 1h ahead notification
   const [reminderModalVisible, setReminderModalVisible] = useState(false);
+  const reminderOptions = enableTime ? fullReminderOptions : dateOnlyReminderOptions;
 
   useEffect(() => {
     console.log("Saving dueDate:", dueDate?.toString());
@@ -203,34 +213,50 @@ export default function AddEditScreen() {
             !dueDate && { color: colors.placeholder },
           ]}
         >
-          {dueDate ? dueDate.toLocaleString("en-CA", {
-            dateStyle: "medium",
-            timeStyle: "short"
-          }) : "Select Due Date"}
+          {dueDate
+            ? dueDate.toLocaleString("en-CA", {
+                dateStyle: "medium",
+                ...(enableTime ? { timeStyle: "short" } : {})
+              })
+            : "Select Due Date"}
         </Text>
       </Pressable>
 
       {showDatePicker && (
-      <View style={{ marginBottom: 12, backgroundColor: colors.white, borderRadius: 8, paddingBlockEnd:15, paddingLeft:12 }}>
-        <DateTimePicker
-          value={dueDate || new Date()}
-          mode="datetime"
-          display="inline"
-          onChange={(event, selectedDate) => {
-            setShowDatePicker(false);
-            if (selectedDate) {
-              setDueDate(selectedDate);
-            }
-          }}
-        />
-      </View>
-    )}
+        <View style={{ marginBottom: 12, backgroundColor: colors.white, borderRadius: 8, padding: 12 }}>
+          <DateTimePicker
+            value={dueDate || new Date()}
+            mode={enableTime ? "datetime" : "date"}
+            display="inline"
+            onChange={(event, selectedDate) => {
+              setShowDatePicker(false);
+              if (selectedDate) {
+                if (!enableTime) {
+                  selectedDate.setHours(0, 0, 0, 0);
+                }
+                setDueDate(selectedDate);
+              }
+            }}
+          />
+
+          {/* Switch to toggle time selection */}
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 12 }}>
+            <Text style={[styles.label, { marginRight: 10}]}>Include Time</Text>
+            <Switch
+              value={enableTime}
+              onValueChange={setEnableTime}
+              trackColor={{ false: "#ccc", true: colors.primary }}
+            />
+          </View>
+        </View>
+      )}
+      
       {dueDate && (
         <Pressable
           onPress={() => setDueDate(undefined)}
           style={styles.clearButton}
         >
-          <Text style={styles.clearButtonText}>Clear Date</Text>
+          <Text style={styles.clearButtonText}>Clear</Text>
         </Pressable>
       )}
 
