@@ -117,7 +117,7 @@ export default function AddEditScreen() {
     const payload = {
       title: trimmedTitle,
       description,
-      dueDate: dueDate ? dueDate.toISOString().split("T")[0] : "",
+      dueDate: dueDate ? dueDate.toLocaleDateString("en-CA") : "", 
       priority,
       completed,
       imageUri,
@@ -157,8 +157,13 @@ export default function AddEditScreen() {
       />
 
       <Pressable onPress={() => setShowDatePicker(true)} style={styles.input}>
-        <Text style={styles.dateText}>
-          {dueDate ? dueDate.toISOString().split("T")[0] : "Select Due Date"}
+        <Text
+          style={[
+            styles.dateText,
+            !dueDate && { color: colors.placeholder },
+          ]}
+        >
+          {dueDate ? dueDate.toLocaleDateString("en-CA") : "Select Due Date"}
         </Text>
       </Pressable>
 
