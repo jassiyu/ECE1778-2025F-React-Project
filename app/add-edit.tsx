@@ -16,7 +16,7 @@ import {
   addTask,
   updateTask,
   selectTaskById,
-} from "../features/tasks/taskSlice";
+} from "../features/taskSlice";
 import type { RootState, AppDispatch } from "../store/store";
 import { globalStyles } from "../styles/globalStyles";
 import { colors } from "../constants/colors";
@@ -66,17 +66,20 @@ export default function AddEditScreen() {
   const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri ?? undefined);
 
   useEffect(() => {
+    if (task?.dueDate) {
+      const parsedDate = new Date(`${task.dueDate}T12:00:00`); // noon local time
+      setDueDate(parsedDate);
+    }
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
-      setDueDate(task.dueDate ? new Date(task.dueDate) : undefined);
       setPriority(task.priority || "medium");
       setCompleted(task.completed);
       setImageUri(task.imageUri ?? undefined);
     }
   }, [task]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
@@ -163,15 +166,19 @@ export default function AddEditScreen() {
             !dueDate && { color: colors.placeholder },
           ]}
         >
-          {dueDate ? dueDate.toLocaleDateString("en-CA") : "Select Due Date"}
+          {dueDate ? dueDate.toLocaleString("en-CA", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          }) : "Select Due Date"}
         </Text>
       </Pressable>
 
       {showDatePicker && (
+      <View style={{ marginBottom: 12, backgroundColor: colors.white, borderRadius: 8, paddingBlockEnd:15, paddingLeft:12 }}>
         <DateTimePicker
           value={dueDate || new Date()}
-          mode="date"
-          display={Platform.OS === "ios" ? "inline" : "default"}
+          mode="datetime"
+          display="inline"
           onChange={(event, selectedDate) => {
             setShowDatePicker(false);
             if (selectedDate) {
@@ -179,7 +186,8 @@ export default function AddEditScreen() {
             }
           }}
         />
-      )}
+      </View>
+    )}
       {dueDate && (
         <Pressable
           onPress={() => setDueDate(undefined)}
@@ -283,7 +291,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   clearButton: {
-    marginBottom: 10,
     alignSelf: "flex-end",
     paddingVertical: 6,
     paddingHorizontal: 12,

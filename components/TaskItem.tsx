@@ -2,7 +2,7 @@ import { Pressable, View, Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "../store/store";
-import { deleteTask } from "../features/tasks/taskSlice";
+import { deleteTask } from "../features/taskSlice";
 import { Task } from "../types";
 import ActionButton from "./ActionButton";
 import Card from "./Card";

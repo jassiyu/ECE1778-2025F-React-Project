@@ -2,9 +2,10 @@ import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { Provider } from "react-redux";
 import { store } from "../store/store";
-import { setTasks } from "../features/tasks/taskSlice";
+import { setTasks } from "../features/taskSlice";
 import { loadTasks } from "../storage/taskStorage";
 import { colors } from "../constants/colors";
+import { requestNotificationPermission, scheduleDailyReminder } from "../Service/notification";
 
 export default function RootLayout() {
   useEffect(() => {

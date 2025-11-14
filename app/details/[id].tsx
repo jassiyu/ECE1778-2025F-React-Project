@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, Image } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
-import { deleteTask, selectTaskById } from "../../features/tasks/taskSlice";
+import { deleteTask, selectTaskById } from "../../features/taskSlice";
 import type { RootState, AppDispatch } from "../../store/store";
 import { globalStyles } from "../../styles/globalStyles";
 import TaskCard from "../../components/TaskCard";

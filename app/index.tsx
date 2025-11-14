@@ -13,12 +13,13 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
-import { selectTasks, setTasks } from "../features/tasks/taskSlice";
+import { selectTasks, setTasks } from "../features/taskSlice";
 import type { AppDispatch } from "../store/store";
 import * as taskStorage from "../storage/taskStorage";
 import { globalStyles } from "../styles/globalStyles";
 import TaskItem from "../components/TaskItem";
 import PrimaryButton from "../components/PrimaryButton";
+import { requestNotificationPermission, scheduleDailyReminder } from "../Service/notification"; // adjust path
 
 type AuthMode = "login" | "signup";
 
@@ -134,6 +135,10 @@ export default function HomeScreen() {
 
       setIsAuthenticated(true);
       setCurrentUserEmail(email);
+      // Ask for permission, then schedule daily 9am reminder
+      requestNotificationPermission().then(() => {
+        scheduleDailyReminder();
+      });
       return;
     }
   };
