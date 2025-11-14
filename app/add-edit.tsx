@@ -63,7 +63,7 @@ export default function AddEditScreen() {
   );
   const [priorityModalVisible, setPriorityModalVisible] = useState(false);
   const [completed, setCompleted] = useState(task?.completed || false);
-  const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri);
+  const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri ?? undefined);
 
   useEffect(() => {
     if (task) {
@@ -72,7 +72,7 @@ export default function AddEditScreen() {
       setDueDate(task.dueDate ? new Date(task.dueDate) : undefined);
       setPriority(task.priority || "medium");
       setCompleted(task.completed);
-      setImageUri(task.imageUri);
+      setImageUri(task.imageUri ?? undefined);
     }
   }, [task]);
 
