@@ -1,13 +1,12 @@
-// TBD Shared TS interfaces (e.g., Task, User)
-
 export interface Task {
   id: string;
   title: string;
   description?: string;
   dueDate?: string;
+  priority: "low" | "medium" | "high";
   completed: boolean;
-  priority?: 'low' | 'medium' | 'high';
-  imageUri?: string;
-  category?: string;
+  imageUri?: string | null;
+  reminderId?: string | null;
+  // ⭐ 新增：这个任务属于哪个用户
+  ownerEmail: string;
 }
-/* export interface User { ... } */

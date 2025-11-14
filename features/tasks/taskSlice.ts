@@ -1,69 +1,56 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { saveTasks } from "../../storage/taskStorage";
-import { Task } from "../../types";
-import { RootState } from "../../store/store";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { RootState } from "../../store/store";
 
-// Define the TasksState interface
-interface TaskState {
-  tasks: Task[];
-  loaded: boolean;
+export interface Task {
+  id: string;
+  title: string;
+  description?: string;
+  dueDate?: string; // 保存成 "YYYY-MM-DD"
+  priority: "low" | "medium" | "high";
+  completed: boolean;
+  imageUri?: string | null;
+  ownerEmail: string;        // ⭐ 属于哪个用户
+  reminderId?: string | null; // 如果有通知的话，可选
 }
 
-// Initial state
-const initialState: TaskState = {
+interface TasksState {
+  tasks: Task[];
+}
+
+const initialState: TasksState = {
   tasks: [],
-  loaded: false,
 };
 
 const tasksSlice = createSlice({
   name: "tasks",
   initialState,
-    reducers: {
-    // Add a new task
-    addTask: (state, action: PayloadAction<Omit<Task, "id">>) => {
-      const id = Date.now().toString(); // Unique ID
-      const newTask: Task = { id, ...action.payload };
-      state.tasks.push(newTask);
-
-      // TODO: Replace with async thunk in production
-      saveTasks(state.tasks).catch(() => {});
+  reducers: {
+    setTasks(state, action: PayloadAction<Task[]>) {
+      state.tasks = action.payload;
     },
-
-    // Update a task by ID
-    updateTask: (
+    addTask(state, action: PayloadAction<Omit<Task, "id">>) {
+      // 简单起见，如果你 id 在外面生成，也可以写成 PayloadAction<Task>
+      const newId = Date.now().toString();
+      state.tasks.push({ ...action.payload, id: newId });
+    },
+    updateTask(
       state,
-      action: PayloadAction<{ id: string; updated: Omit<Task, "id"> }>
-    ) => {
+      action: PayloadAction<{ id: string; updated: Partial<Task> }>
+    ) {
       const { id, updated } = action.payload;
-      const idx = state.tasks.findIndex((t) => t.id === id);
-      if (idx !== -1) {
-        state.tasks[idx] = { id, ...updated };
-
-        // TODO: Replace with async thunk in production
-        saveTasks(state.tasks).catch(() => {});
+      const index = state.tasks.findIndex((t) => t.id === id);
+      if (index !== -1) {
+        state.tasks[index] = { ...state.tasks[index], ...updated };
       }
     },
-
-    // Delete a task by ID
-    deleteTask: (state, action: PayloadAction<string>) => {
+    deleteTask(state, action: PayloadAction<string>) {
       state.tasks = state.tasks.filter((t) => t.id !== action.payload);
-
-      // TODO: Replace with async thunk in production
-      saveTasks(state.tasks).catch(() => {});
-    },
-
-    // Load tasks from AsyncStorage (or backend)
-    setTasks: (state, action: PayloadAction<Task[]>) => {
-      state.tasks = action.payload;
-      state.loaded = true;
     },
   },
 });
 
-// Export actions
-export const { addTask, updateTask, deleteTask, setTasks } = tasksSlice.actions;
+export const { setTasks, addTask, updateTask, deleteTask } = tasksSlice.actions;
 
-// Selectors
 export const selectTasks = (state: RootState) => state.tasks.tasks;
 
 export const selectTaskById = (state: RootState, id: string) =>

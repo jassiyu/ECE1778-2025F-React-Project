@@ -12,8 +12,10 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useSelector } from "react-redux";
-import { selectTasks } from "../features/tasks/taskSlice";
+import { useSelector, useDispatch } from "react-redux";
+import { selectTasks, setTasks } from "../features/tasks/taskSlice";
+import type { AppDispatch } from "../store/store";
+import * as taskStorage from "../storage/taskStorage";
 import { globalStyles } from "../styles/globalStyles";
 import TaskItem from "../components/TaskItem";
 import PrimaryButton from "../components/PrimaryButton";
@@ -30,7 +32,10 @@ function showToast(message: string) {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const tasks = useSelector(selectTasks);
+  const dispatch = useDispatch<AppDispatch>();
+
+  // 所有任务（包含所有用户）
+  const allTasks = useSelector(selectTasks);
 
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
@@ -41,6 +46,11 @@ export default function HomeScreen() {
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
 
   const emailInputRef = useRef<TextInput | null>(null);
+
+  // ⭐ 只展示当前登录用户的 tasks
+  const tasks = currentUserEmail
+    ? allTasks.filter((t) => t.ownerEmail === currentUserEmail)
+    : [];
 
   const loadUsers = async (): Promise<Record<string, string>> => {
     const savedUsersStr = await AsyncStorage.getItem("users");
@@ -103,7 +113,6 @@ export default function HomeScreen() {
 
       showToast("Sign up successful! Please log in.");
 
-      // 清空所有输入并切回 Login
       resetAuthForm();
       setAuthMode("login");
       focusEmailField();
@@ -137,17 +146,34 @@ export default function HomeScreen() {
   };
 
   const handleClearAllUsers = async () => {
-    if (Platform.OS === "web") {
-      const ok = window.confirm("Are you sure you want to delete all saved accounts?");
-      if (!ok) return;
-    } else {
-      // clear all
-    }
+    Alert.alert(
+      "Confirm Delete",
+      "Are you sure you want to delete all saved accounts and tasks?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            // 1. 清空所有账号
+            await AsyncStorage.removeItem("users");
 
-    await AsyncStorage.removeItem("users");
-    resetAuthForm();
-    showToast("All saved accounts have been cleared.");
-    focusEmailField();
+            // 2. 清空所有任务（Redux + 持久化存储）
+            dispatch(setTasks([]));
+            await taskStorage.saveTasks([]);
+
+            // 3. 重置登录状态
+            setIsAuthenticated(false);
+            setCurrentUserEmail(null);
+            resetAuthForm();
+            focusEmailField();
+
+            // 4. 提示
+            showToast("All accounts and tasks have been cleared.");
+          },
+        },
+      ]
+    );
   };
 
   // --- AUTH SCREEN ---
@@ -242,12 +268,14 @@ export default function HomeScreen() {
             {authMode === "login" ? "Login" : "Sign Up"}
           </PrimaryButton>
 
-          {/* clear all users button (for debugging/resetting) */}
+          {/* clear all users + tasks */}
           <TouchableOpacity
             onPress={handleClearAllUsers}
             style={styles.clearUsersButton}
           >
-            <Text style={styles.clearUsersText}>Clear All Saved Accounts</Text>
+            <Text style={styles.clearUsersText}>
+              Clear All Saved Accounts & Tasks
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -268,7 +296,15 @@ export default function HomeScreen() {
         <Text style={styles.loggedInText}>Logged in as {currentUserEmail}</Text>
       )}
 
-      <PrimaryButton onPress={() => router.push("/add-edit")}>
+      <PrimaryButton
+        // 把当前用户 email 通过路由参数传给 /add-edit
+        onPress={() =>
+          router.push({
+            pathname: "/add-edit",
+            params: { userEmail: currentUserEmail ?? "" },
+          })
+        }
+      >
         Add New Task
       </PrimaryButton>
 
@@ -334,6 +370,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "red",
     textDecorationLine: "underline",
+    textAlign: "center",
   },
 
   // LOGGED IN PAGE

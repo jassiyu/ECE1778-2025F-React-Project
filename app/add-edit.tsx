@@ -5,7 +5,7 @@ import {
   Alert,
   Modal,
   Text,
-  Platform, 
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -30,16 +30,21 @@ function capitalize(s: string) {
 
 function getPriorityColor(priority: string) {
   switch (priority) {
-    case "high": return "#EF4444"; // red
-    case "medium": return "#F59E0B"; // orange
-    case "low": return "#10B981"; // green
-    default: return colors.border;
+    case "high":
+      return "#EF4444"; // red
+    case "medium":
+      return "#F59E0B"; // orange
+    case "low":
+      return "#10B981"; // green
+    default:
+      return colors.border;
   }
 }
 
 export default function AddEditScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams();
+  // 从路由获取 id（编辑模式）和 userEmail（新建任务时的 owner）
+  const { id, userEmail } = useLocalSearchParams();
 
   const dispatch = useDispatch<AppDispatch>();
   const taskId = typeof id === "string" ? id : undefined;
@@ -53,12 +58,12 @@ export default function AddEditScreen() {
     task?.dueDate ? new Date(task.dueDate) : undefined
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
+  const [priority, setPriority] = useState<"low" | "medium" | "high">(
+    task?.priority || "medium"
+  );
   const [priorityModalVisible, setPriorityModalVisible] = useState(false);
   const [completed, setCompleted] = useState(task?.completed || false);
-  const [imageUri, setImageUri] = useState<string | undefined>(
-    task?.imageUri
-  );
+  const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri);
 
   useEffect(() => {
     if (task) {
@@ -79,6 +84,36 @@ export default function AddEditScreen() {
       return;
     }
 
+    if (dueDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // normalize to start of today
+
+      const compareDate = new Date(dueDate);
+      compareDate.setHours(0, 0, 0, 0);
+
+      if (compareDate < today) {
+        Alert.alert("Invalid Date", "Due date cannot be before today.");
+        return;
+      }
+    }
+
+    // ⭐ 决定这个任务属于哪个用户（ownerEmail）
+    const ownerEmail =
+      // 编辑已有任务时，保留原来的 ownerEmail
+      (task as any)?.ownerEmail ||
+      // 新建任务时，使用路由传进来的 userEmail
+      (typeof userEmail === "string" && userEmail.length > 0
+        ? userEmail
+        : "");
+
+    if (!ownerEmail) {
+      Alert.alert(
+        "Error",
+        "No owner email found for this task. Please log in again."
+      );
+      return;
+    }
+
     const payload = {
       title: trimmedTitle,
       description,
@@ -86,17 +121,8 @@ export default function AddEditScreen() {
       priority,
       completed,
       imageUri,
+      ownerEmail, // ⭐ 保存 ownerEmail
     };
-
-    if (dueDate) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0); // normalize to start of today
-
-      if (dueDate < today) {
-        Alert.alert("Invalid Date", "Due date cannot be before today.");
-        return;
-      }
-    }
 
     if (task) {
       dispatch(updateTask({ id: task.id, updated: payload }));
@@ -150,48 +176,63 @@ export default function AddEditScreen() {
         />
       )}
       {dueDate && (
-        <Pressable onPress={() => setDueDate(undefined)} style={styles.clearButton}>
+        <Pressable
+          onPress={() => setDueDate(undefined)}
+          style={styles.clearButton}
+        >
           <Text style={styles.clearButtonText}>Clear Date</Text>
         </Pressable>
       )}
 
       <Text style={styles.label}>Priority:</Text>
-        <Pressable
-          onPress={() => setPriorityModalVisible(true)}
-          style={styles.dropdown}
-        >
-          <View style={styles.priorityRow}>
-            <View style={[styles.priorityDot, { backgroundColor: getPriorityColor(priority) }]} />
-            <Text style={styles.dropdownText}>{capitalize(priority)}</Text>
-          </View>
-        </Pressable>
+      <Pressable
+        onPress={() => setPriorityModalVisible(true)}
+        style={styles.dropdown}
+      >
+        <View style={styles.priorityRow}>
+          <View
+            style={[
+              styles.priorityDot,
+              { backgroundColor: getPriorityColor(priority) },
+            ]}
+          />
+          <Text style={styles.dropdownText}>{capitalize(priority)}</Text>
+        </View>
+      </Pressable>
 
-        <Modal
-          visible={priorityModalVisible}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setPriorityModalVisible(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContainer}>
-              {["low", "medium", "high"].map((level) => (
-                <Pressable
-                  key={level}
-                  style={styles.modalOption}
-                  onPress={() => {
-                    setPriority(level as "low" | "medium" | "high");
-                    setPriorityModalVisible(false);
-                  }}
-                >
-                  <View style={styles.priorityRow}>
-                    <View style={[styles.priorityDot, { backgroundColor: getPriorityColor(level) }]} />
-                    <Text style={styles.modalOptionText}>{capitalize(level)}</Text>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
+      <Modal
+        visible={priorityModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setPriorityModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            {["low", "medium", "high"].map((level) => (
+              <Pressable
+                key={level}
+                style={styles.modalOption}
+                onPress={() => {
+                  setPriority(level as "low" | "medium" | "high");
+                  setPriorityModalVisible(false);
+                }}
+              >
+                <View style={styles.priorityRow}>
+                  <View
+                    style={[
+                      styles.priorityDot,
+                      { backgroundColor: getPriorityColor(level) },
+                    ]}
+                  />
+                  <Text style={styles.modalOptionText}>
+                    {capitalize(level)}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
           </View>
-        </Modal>
+        </View>
+      </Modal>
 
       <View style={styles.row}>
         <Text style={styles.label}>Completed:</Text>
@@ -232,7 +273,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginRight: 10,
   },
-    dateText: {
+  dateText: {
     fontSize: 16,
     color: colors.textPrimary,
   },
@@ -244,7 +285,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     borderRadius: 8,
   },
-
   clearButtonText: {
     color: colors.textPrimary,
     fontSize: 14,
@@ -257,41 +297,34 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
   },
-
   dropdownText: {
     fontSize: 16,
     color: colors.textPrimary,
   },
-
   priorityRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-
   priorityDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
   },
-
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
     backgroundColor: "rgba(0, 0, 0, 0.4)",
   },
-
   modalContainer: {
     backgroundColor: "#fff",
     padding: 20,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
-
   modalOption: {
     paddingVertical: 12,
   },
-
   modalOptionText: {
     fontSize: 16,
     color: colors.textPrimary,
