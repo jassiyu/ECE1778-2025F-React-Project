@@ -24,7 +24,7 @@ export async function requestNotificationPermission() {
   }
 }
 
-// Daily 9AM reminder to open the app
+// Daily 9AM reminder
 export async function scheduleDailyReminder() {
   await Notifications.scheduleNotificationAsync({
     content: {
@@ -38,4 +38,42 @@ export async function scheduleDailyReminder() {
       repeats: true,
     }
   });
+}
+
+// Task-specific reminder
+export async function scheduleTaskReminder(
+  taskId: string,
+  taskTitle: string,
+  dueDate: Date,
+  offsetMinutes: number
+): Promise<string | null> {
+  const fireDate = new Date(dueDate.getTime() - offsetMinutes * 60 * 1000);
+
+  if (fireDate <= new Date()) {
+    console.warn("Reminder time is in the past. Not scheduling.");
+    return null;
+  }
+
+  const id = await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "⏰ Task Reminder",
+      body: `${taskTitle} is due soon.`,
+      data: { taskId },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: fireDate,
+    }
+  });
+
+  return id;
+}
+
+// Cancel scheduled notification
+export async function cancelReminder(reminderId: string) {
+  try {
+    await Notifications.cancelScheduledNotificationAsync(reminderId);
+  } catch (error) {
+    console.warn("Failed to cancel reminder:", error);
+  }
 }

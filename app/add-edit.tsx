@@ -23,6 +23,7 @@ import { colors } from "../constants/colors";
 import PrimaryButton from "../components/PrimaryButton";
 import CameraButton from "../components/CameraButton";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { scheduleTaskReminder, cancelReminder } from "../Service/notification";
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -40,6 +41,18 @@ function getPriorityColor(priority: string) {
       return colors.border;
   }
 }
+
+const reminderOptions = [
+  { label: "No reminder", value: null },
+  { label: "15 minutes before", value: 15 },
+  { label: "30 minutes before", value: 30 },
+  { label: "1 hour before", value: 60 },
+  { label: "2 hours before", value: 120 },
+  { label: "12 hours before", value: 720 },
+  { label: "1 day before", value: 1440 },
+  { label: "2 days before", value: 2880 },
+  { label: "1 week before", value: 10080 },
+];
 
 export default function AddEditScreen() {
   const router = useRouter();
@@ -64,11 +77,14 @@ export default function AddEditScreen() {
   const [priorityModalVisible, setPriorityModalVisible] = useState(false);
   const [completed, setCompleted] = useState(task?.completed || false);
   const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri ?? undefined);
+  const [reminderOffset, setReminderOffset] = useState<number | null>(task?.reminderOffset ?? null); // default 1h ahead notification
+  const [reminderModalVisible, setReminderModalVisible] = useState(false);
 
   useEffect(() => {
+    console.log("Saving dueDate:", dueDate?.toString());
+    console.log("Saving ISO:", dueDate?.toISOString());
     if (task?.dueDate) {
-      const parsedDate = new Date(`${task.dueDate}T12:00:00`); // noon local time
-      setDueDate(parsedDate);
+      setDueDate(new Date(task.dueDate));
     }
     if (task) {
       setTitle(task.title);
@@ -77,6 +93,7 @@ export default function AddEditScreen() {
       setCompleted(task.completed);
       setImageUri(task.imageUri ?? undefined);
     }
+    //TBD - await scheduleTaskReminder(taskId, title, dueDate, reminderOffset);
   }, [task]);
 
   const handleSubmit = async () => {
@@ -120,12 +137,32 @@ export default function AddEditScreen() {
     const payload = {
       title: trimmedTitle,
       description,
-      dueDate: dueDate ? dueDate.toLocaleDateString("en-CA") : "", 
+      dueDate: dueDate ? dueDate.toISOString() : "",
       priority,
       completed,
       imageUri,
       ownerEmail, // ⭐ 保存 ownerEmail
+      reminderOffset, // how early to remind
     };
+
+    if (task?.reminderId) {
+      await cancelReminder(task.reminderId); // Cancel old reminder if editing
+    }
+
+    if (dueDate && reminderOffset != null) {
+      const reminderId = await scheduleTaskReminder(
+        task?.id || Date.now().toString(), // temp ID for new tasks
+        trimmedTitle,
+        dueDate,
+        reminderOffset
+      );
+      if (reminderId) {
+        (payload as any).reminderId = reminderId;
+      }
+    }
+
+// Always include reminderOffset (null = No Reminder)
+(payload as any).reminderOffset = reminderOffset;
 
     if (task) {
       dispatch(updateTask({ id: task.id, updated: payload }));
@@ -197,6 +234,19 @@ export default function AddEditScreen() {
         </Pressable>
       )}
 
+      <Text style={styles.label}>Reminder:</Text>
+      <Pressable
+        onPress={() => setReminderModalVisible(true)}
+        style={styles.dropdown}
+      >
+        <Text style={styles.dropdownText}>
+          {
+            reminderOptions.find((opt) => opt.value === reminderOffset)?.label ??
+            "Select reminder"
+          }
+        </Text>
+      </Pressable>
+
       <Text style={styles.label}>Priority:</Text>
       <Pressable
         onPress={() => setPriorityModalVisible(true)}
@@ -241,6 +291,29 @@ export default function AddEditScreen() {
                     {capitalize(level)}
                   </Text>
                 </View>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        visible={reminderModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setReminderModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            {reminderOptions.map((option) => (
+              <Pressable
+                key={option.value}
+                style={styles.modalOption}
+                onPress={() => {
+                  setReminderOffset(option.value);
+                  setReminderModalVisible(false);
+                }}
+              >
+                <Text style={styles.modalOptionText}>{option.label}</Text>
               </Pressable>
             ))}
           </View>

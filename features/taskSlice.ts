@@ -11,6 +11,7 @@ export interface Task {
   imageUri?: string | null;
   ownerEmail: string;        // ⭐ 属于哪个用户
   reminderId?: string | null; // 如果有通知的话，可选
+  reminderOffset?: number | null;
 }
 
 interface TasksState {
