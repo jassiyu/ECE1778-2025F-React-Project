@@ -1,3 +1,5 @@
+// app/index.tsx
+
 import React, { useState, useRef } from "react";
 import {
   View,
@@ -19,7 +21,13 @@ import * as taskStorage from "../storage/taskStorage";
 import { globalStyles } from "../styles/globalStyles";
 import TaskItem from "../components/TaskItem";
 import PrimaryButton from "../components/PrimaryButton";
-import { requestNotificationPermission, scheduleDailyReminder } from "../Service/notification"; // adjust path
+import {
+  requestNotificationPermission,
+  scheduleDailyReminder,
+} from "../Service/notification";
+
+import { auth } from "../Service/firebase";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 type AuthMode = "login" | "signup";
 
@@ -85,7 +93,7 @@ export default function HomeScreen() {
 
     const users = await loadUsers();
 
-    // --- SIGN UP MODE ---
+    // --- SIGN UP MODE (local AsyncStorage only) ---
     if (authMode === "signup") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -121,7 +129,7 @@ export default function HomeScreen() {
       return;
     }
 
-    // --- LOGIN MODE ---
+    // --- LOGIN MODE (local AsyncStorage) ---
     if (authMode === "login") {
       if (!users[email]) {
         setError("No such user. Please sign up first.");
@@ -135,11 +143,74 @@ export default function HomeScreen() {
 
       setIsAuthenticated(true);
       setCurrentUserEmail(email);
+
       // Ask for permission, then schedule daily 9am reminder
       requestNotificationPermission().then(() => {
         scheduleDailyReminder();
       });
+
       return;
+    }
+  };
+
+  // 🔥 Extra: Sign up with Firebase (and also save to local users)
+  const handleFirebaseSignUp = async () => {
+    setError(null);
+
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password.trim();
+    const trimmedConfirm = confirmPassword.trim();
+
+    if (!trimmedEmail || !trimmedPassword || !trimmedConfirm) {
+      setError("Email, password, and confirmation are required for Firebase sign up.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (trimmedPassword !== trimmedConfirm) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      // 1. Sign up in Firebase Auth
+      const cred = await createUserWithEmailAndPassword(
+        auth,
+        trimmedEmail,
+        trimmedPassword
+      );
+
+      const firebaseEmail = cred.user.email ?? trimmedEmail;
+
+      // 2. Also store this user in local AsyncStorage (so your old login still works)
+      const users = await loadUsers();
+      const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
+      await saveUsers(newUsers);
+
+      // 3. Log them in locally
+      setIsAuthenticated(true);
+      setCurrentUserEmail(firebaseEmail);
+
+      // 4. Notifications
+      requestNotificationPermission().then(() => {
+        scheduleDailyReminder();
+      });
+
+      showToast("Firebase sign up successful! You are now logged in.");
+    } catch (err: any) {
+      console.error("Firebase sign up error:", err);
+      let message = "Firebase sign up failed. Please try again.";
+      if (err?.code === "auth/email-already-in-use") {
+        message = "This email is already registered in Firebase.";
+      } else if (err?.code === "auth/weak-password") {
+        message = "Password should be at least 6 characters.";
+      }
+      setError(message);
     }
   };
 
@@ -269,6 +340,7 @@ export default function HomeScreen() {
 
           {error && <Text style={styles.errorText}>{error}</Text>}
 
+          {/* main Login / Sign Up button (local auth) */}
           <PrimaryButton onPress={handleAuthSubmit} style={styles.authButton}>
             {authMode === "login" ? "Login" : "Sign Up"}
           </PrimaryButton>
@@ -282,6 +354,21 @@ export default function HomeScreen() {
               Clear All Saved Accounts & Tasks
             </Text>
           </TouchableOpacity>
+
+          {/* ---- separator + Firebase sign up button ---- */}
+          {authMode === "signup" && (
+            <>
+              <View style={styles.separator} />
+              <PrimaryButton
+                onPress={handleFirebaseSignUp}
+                style={styles.firebaseButton}
+                // testID is optional, but handy if you ever test it
+                testID="firebase-signup-button"
+              >
+                Sign Up with Firebase
+              </PrimaryButton>
+            </>
+          )}
         </View>
       </View>
     );
@@ -376,6 +463,17 @@ const styles = StyleSheet.create({
     color: "red",
     textDecorationLine: "underline",
     textAlign: "center",
+  },
+
+  separator: {
+    marginTop: 24,
+    marginBottom: 12,
+    height: 1,
+    width: "100%",
+    backgroundColor: "#ddd",
+  },
+  firebaseButton: {
+    marginTop: 4,
   },
 
   // LOGGED IN PAGE
