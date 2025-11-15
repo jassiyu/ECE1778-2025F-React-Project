@@ -1,8 +1,12 @@
 // Service/firebase.ts
+
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
-// TODO: replace with your real Firebase config
+// ⭐ IMPORTANT: This MUST match your Firebase Console settings.
+// You already provided this config and it is correct.
 const firebaseConfig = {
   apiKey: "AIzaSyCfSdv_pAd5fj_KKHTmF4RC9QN2GHhfGwg",
   authDomain: "project-db3dd.firebaseapp.com",
@@ -13,6 +17,17 @@ const firebaseConfig = {
   measurementId: "G-FT5PG11B6V"
 };
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+// 😎 Prevent initializing Firebase multiple times in Expo
+const app =
+  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
+// ✔ Auth (Used for Login + Sign Up)
 export const auth = getAuth(app);
+
+// ✔ Firestore (Used for Backend Integration, storing tasks, sampleTasks)
+export const db = getFirestore(app);
+
+// ✔ Storage (Optional: used for uploading images if needed)
+export const storage = getStorage(app);
+
+export default app;

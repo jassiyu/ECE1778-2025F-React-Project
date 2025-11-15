@@ -15,19 +15,26 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
+
 import { selectTasks, setTasks } from "../features/taskSlice";
 import type { AppDispatch } from "../store/store";
 import * as taskStorage from "../storage/taskStorage";
+
 import { globalStyles } from "../styles/globalStyles";
 import TaskItem from "../components/TaskItem";
 import PrimaryButton from "../components/PrimaryButton";
+
 import {
   requestNotificationPermission,
   scheduleDailyReminder,
 } from "../Service/notification";
 
 import { auth } from "../Service/firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
 
 type AuthMode = "login" | "signup";
 
@@ -43,7 +50,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
 
-  // 所有任务（包含所有用户）
+  // All tasks (for all users)
   const allTasks = useSelector(selectTasks);
 
   const [authMode, setAuthMode] = useState<AuthMode>("login");
@@ -56,7 +63,7 @@ export default function HomeScreen() {
 
   const emailInputRef = useRef<TextInput | null>(null);
 
-  // ⭐ 只展示当前登录用户的 tasks
+  // Only show tasks that belong to the current user
   const tasks = currentUserEmail
     ? allTasks.filter((t) => t.ownerEmail === currentUserEmail)
     : [];
@@ -132,7 +139,7 @@ export default function HomeScreen() {
     // --- LOGIN MODE (local AsyncStorage) ---
     if (authMode === "login") {
       if (!users[email]) {
-        setError("No such user. Please sign up first.");
+        setError("No such user in local storage. Please sign up first or use Firebase.");
         return;
       }
 
@@ -144,7 +151,6 @@ export default function HomeScreen() {
       setIsAuthenticated(true);
       setCurrentUserEmail(email);
 
-      // Ask for permission, then schedule daily 9am reminder
       requestNotificationPermission().then(() => {
         scheduleDailyReminder();
       });
@@ -153,16 +159,16 @@ export default function HomeScreen() {
     }
   };
 
-  // 🔥 Extra: Sign up with Firebase (and also save to local users)
-  const handleFirebaseSignUp = async () => {
+  // Firebase sign up or login (if email already exists)
+  const handleFirebaseSignUpOrLogin = async () => {
     setError(null);
 
     const trimmedEmail = email.trim();
     const trimmedPassword = password.trim();
     const trimmedConfirm = confirmPassword.trim();
 
-    if (!trimmedEmail || !trimmedPassword || !trimmedConfirm) {
-      setError("Email, password, and confirmation are required for Firebase sign up.");
+    if (!trimmedEmail || !trimmedPassword) {
+      setError("Email and password are required.");
       return;
     }
 
@@ -172,13 +178,20 @@ export default function HomeScreen() {
       return;
     }
 
-    if (trimmedPassword !== trimmedConfirm) {
-      setError("Passwords do not match.");
-      return;
+    // When in signup mode we still want to enforce confirm password
+    if (authMode === "signup") {
+      if (!trimmedConfirm) {
+        setError("Please confirm your password.");
+        return;
+      }
+      if (trimmedPassword !== trimmedConfirm) {
+        setError("Passwords do not match.");
+        return;
+      }
     }
 
     try {
-      // 1. Sign up in Firebase Auth
+      // 1. First try to SIGN UP in Firebase
       const cred = await createUserWithEmailAndPassword(
         auth,
         trimmedEmail,
@@ -187,34 +200,77 @@ export default function HomeScreen() {
 
       const firebaseEmail = cred.user.email ?? trimmedEmail;
 
-      // 2. Also store this user in local AsyncStorage (so your old login still works)
+      // 2. Save to local AsyncStorage
       const users = await loadUsers();
       const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
       await saveUsers(newUsers);
 
-      // 3. Log them in locally
+      // 3. Log in locally
       setIsAuthenticated(true);
       setCurrentUserEmail(firebaseEmail);
 
-      // 4. Notifications
       requestNotificationPermission().then(() => {
         scheduleDailyReminder();
       });
 
       showToast("Firebase sign up successful! You are now logged in.");
     } catch (err: any) {
-      console.error("Firebase sign up error:", err);
-      let message = "Firebase sign up failed. Please try again.";
-      if (err?.code === "auth/email-already-in-use") {
-        message = "This email is already registered in Firebase.";
-      } else if (err?.code === "auth/weak-password") {
-        message = "Password should be at least 6 characters.";
+      console.warn("Firebase sign up error:", err);
+
+      // If email already exists → try LOGIN
+      if (err.code === "auth/email-already-in-use") {
+        try {
+          const loginCred = await signInWithEmailAndPassword(
+            auth,
+            trimmedEmail,
+            trimmedPassword
+          );
+
+          const firebaseEmail = loginCred.user.email ?? trimmedEmail;
+
+          // Ensure we also store this account in local AsyncStorage
+          const users = await loadUsers();
+          const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
+          await saveUsers(newUsers);
+
+          setIsAuthenticated(true);
+          setCurrentUserEmail(firebaseEmail);
+
+          requestNotificationPermission().then(() => {
+            scheduleDailyReminder();
+          });
+
+          showToast("Email already exists — logged in successfully.");
+          return;
+        } catch (loginErr: any) {
+          console.warn(
+            "Firebase login after email-in-use failed:",
+            loginErr
+          );
+          setError(
+            "Email already exists, and login with this password failed."
+          );
+          return;
+        }
       }
-      setError(message);
+
+      // General error cases
+      if (err.code === "auth/weak-password") {
+        setError("Password should be at least 6 characters.");
+        return;
+      }
+
+      setError("Firebase sign up / login failed. Please try again.");
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.warn("Failed to sign out from Firebase:", err);
+    }
+
     setIsAuthenticated(false);
     setCurrentUserEmail(null);
     resetAuthForm();
@@ -224,28 +280,45 @@ export default function HomeScreen() {
   const handleClearAllUsers = async () => {
     Alert.alert(
       "Confirm Delete",
-      "Are you sure you want to delete all saved accounts and tasks?",
+      "Are you sure you want to delete all saved local accounts and tasks? (Firebase accounts will NOT be deleted, only signed out.)",
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",
           onPress: async () => {
-            // 1. 清空所有账号
-            await AsyncStorage.removeItem("users");
+            try {
+              // 1. Clear all local accounts in AsyncStorage
+              await AsyncStorage.removeItem("users");
 
-            // 2. 清空所有任务（Redux + 持久化存储）
-            dispatch(setTasks([]));
-            await taskStorage.saveTasks([]);
+              // 2. Clear all tasks (Redux + storage)
+              dispatch(setTasks([]));
+              await taskStorage.saveTasks([]);
 
-            // 3. 重置登录状态
-            setIsAuthenticated(false);
-            setCurrentUserEmail(null);
-            resetAuthForm();
-            focusEmailField();
+              // 3. Sign out from Firebase (but DO NOT delete the account)
+              try {
+                await signOut(auth);
+              } catch (signOutErr) {
+                console.warn(
+                  "Failed to sign out Firebase user:",
+                  signOutErr
+                );
+              }
 
-            // 4. 提示
-            showToast("All accounts and tasks have been cleared.");
+              // 4. Reset local auth UI state
+              setIsAuthenticated(false);
+              setCurrentUserEmail(null);
+              resetAuthForm();
+              focusEmailField();
+
+              // 5. Toast
+              showToast(
+                "All local accounts and tasks have been cleared. Firebase accounts remain, but you have been signed out."
+              );
+            } catch (err) {
+              console.error("Error clearing users and tasks:", err);
+              Alert.alert("Error", "Failed to clear data. Please try again.");
+            }
           },
         },
       ]
@@ -340,12 +413,12 @@ export default function HomeScreen() {
 
           {error && <Text style={styles.errorText}>{error}</Text>}
 
-          {/* main Login / Sign Up button (local auth) */}
+          {/* Main Login / Sign Up button (local auth) */}
           <PrimaryButton onPress={handleAuthSubmit} style={styles.authButton}>
-            {authMode === "login" ? "Login" : "Sign Up"}
+            {authMode === "login" ? "Login (Local)" : "Sign Up (Local)"}
           </PrimaryButton>
 
-          {/* clear all users + tasks */}
+          {/* Clear all users + tasks */}
           <TouchableOpacity
             onPress={handleClearAllUsers}
             style={styles.clearUsersButton}
@@ -355,17 +428,16 @@ export default function HomeScreen() {
             </Text>
           </TouchableOpacity>
 
-          {/* ---- separator + Firebase sign up button ---- */}
-          {authMode === "signup" && (
+          {/* Separator + Firebase button on LOGIN tab */}
+          {authMode === "login" && (
             <>
               <View style={styles.separator} />
               <PrimaryButton
-                onPress={handleFirebaseSignUp}
+                onPress={handleFirebaseSignUpOrLogin}
                 style={styles.firebaseButton}
-                // testID is optional, but handy if you ever test it
-                testID="firebase-signup-button"
+                testID="firebase-auth-button"
               >
-                Sign Up with Firebase
+                Login / Sign Up with Firebase
               </PrimaryButton>
             </>
           )}
@@ -385,11 +457,13 @@ export default function HomeScreen() {
       </View>
 
       {currentUserEmail && (
-        <Text style={styles.loggedInText}>Logged in as {currentUserEmail}</Text>
+        <Text style={styles.loggedInText}>
+          Logged in as {currentUserEmail}
+        </Text>
       )}
 
+      {/* Add new task (local, per user) */}
       <PrimaryButton
-        // 把当前用户 email 通过路由参数传给 /add-edit
         onPress={() =>
           router.push({
             pathname: "/add-edit",
@@ -398,6 +472,13 @@ export default function HomeScreen() {
         }
       >
         Add New Task
+      </PrimaryButton>
+
+      <View style={styles.buttonSpacer} />
+
+      {/* Backend integration: explore tasks from API/BaaS */}
+      <PrimaryButton onPress={() => router.push("/explore")}>
+        View Sample Tasks (from API)
       </PrimaryButton>
 
       <View style={styles.buttonSpacer} />
