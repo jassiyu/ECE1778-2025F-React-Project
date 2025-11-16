@@ -42,7 +42,15 @@ export default function TaskItem({ task }: Props) {
         onPress={() => router.push(`/details/${task.id}`)}
       >
         <Text style={styles.text}>Title: {task.title}</Text>
-        {task.dueDate && <Text style={styles.text}>Due: {task.dueDate}</Text>}
+        {task.dueDate && (
+          <Text style={styles.text}>
+            Due:{" "}
+            {new Date(task.dueDate).toLocaleString("en-CA", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </Text>
+        )}
         <Text style={styles.text}>
           Status: {task.completed ? "Completed" : "Ongoing"}
         </Text>
