@@ -6,6 +6,9 @@ import type { RootState, AppDispatch } from "../../store/store";
 import { globalStyles } from "../../styles/globalStyles";
 import TaskCard from "../../components/TaskCard";
 import ActionButton from "../../components/ActionButton";
+import { auth } from "../../Service/firebase";
+import { deleteTaskForUser } from "../../Service/userTasksBackend";
+
 
 export default function DetailsScreen() {
   const router = useRouter();
@@ -26,10 +29,23 @@ export default function DetailsScreen() {
     );
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    // Always remove from local Redux state
     dispatch(deleteTask(task.id));
+
+    // If this is a Firebase-auth user and they own this task, also delete from Firestore
+    const currentUser = auth.currentUser;
+    if (currentUser && currentUser.email === task.ownerEmail) {
+      try {
+        await deleteTaskForUser(task.id);
+      } catch (err) {
+        console.warn("Failed to delete task from Firestore:", err);
+      }
+    }
+
     router.push("/");
   };
+
 
   return (
     <View style={globalStyles.container}>

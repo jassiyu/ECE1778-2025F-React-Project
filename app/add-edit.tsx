@@ -18,12 +18,15 @@ import {
   selectTaskById,
 } from "../features/taskSlice";
 import type { RootState, AppDispatch } from "../store/store";
+import type { Task } from "../types";
 import { globalStyles } from "../styles/globalStyles";
 import { colors } from "../constants/colors";
 import PrimaryButton from "../components/PrimaryButton";
 import CameraButton from "../components/CameraButton";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { scheduleTaskReminder, cancelReminder } from "../Service/notification";
+import { auth } from "../Service/firebase";
+import { upsertTaskForUser } from "../Service/userTasksBackend";
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -62,7 +65,6 @@ const dateOnlyReminderOptions = [
   { label: "1 week before", value: 10080 },
 ];
 
-
 export default function AddEditScreen() {
   const router = useRouter();
   // 从路由获取 id（编辑模式）和 userEmail（新建任务时的 owner）
@@ -86,8 +88,12 @@ export default function AddEditScreen() {
   );
   const [priorityModalVisible, setPriorityModalVisible] = useState(false);
   const [completed, setCompleted] = useState(task?.completed || false);
-  const [imageUri, setImageUri] = useState<string | undefined>(task?.imageUri ?? undefined);
-  const [reminderOffset, setReminderOffset] = useState<number | null>(task?.reminderOffset ?? null); // default 1h ahead notification
+  const [imageUri, setImageUri] = useState<string | undefined>(
+    task?.imageUri ?? undefined
+  );
+  const [reminderOffset, setReminderOffset] = useState<number | null>(
+    task?.reminderOffset ?? null
+  ); // default 1h ahead notification
   const [reminderModalVisible, setReminderModalVisible] = useState(false);
   const reminderOptions = enableTime ? fullReminderOptions : dateOnlyReminderOptions;
 
@@ -103,6 +109,9 @@ export default function AddEditScreen() {
       setPriority(task.priority || "medium");
       setCompleted(task.completed);
       setImageUri(task.imageUri ?? undefined);
+      setReminderOffset(
+        task.reminderOffset !== undefined ? task.reminderOffset : null
+      );
     }
     //TBD - await scheduleTaskReminder(taskId, title, dueDate, reminderOffset);
   }, [task]);
@@ -145,7 +154,10 @@ export default function AddEditScreen() {
       return;
     }
 
-    const payload = {
+    // We control the id so Redux and Firestore use the same one.
+    const idForTask = task?.id ?? Date.now().toString();
+
+    const basePayload = {
       title: trimmedTitle,
       description,
       dueDate: dueDate ? dueDate.toISOString() : "",
@@ -156,29 +168,55 @@ export default function AddEditScreen() {
       reminderOffset, // how early to remind
     };
 
+    const payload: any = { ...basePayload };
+
+    // Cancel old reminder if editing
     if (task?.reminderId) {
-      await cancelReminder(task.reminderId); // Cancel old reminder if editing
+      await cancelReminder(task.reminderId);
     }
 
     if (dueDate && reminderOffset != null) {
       const reminderId = await scheduleTaskReminder(
-        task?.id || Date.now().toString(), // temp ID for new tasks
+        idForTask,
         trimmedTitle,
         dueDate,
         reminderOffset
       );
       if (reminderId) {
-        (payload as any).reminderId = reminderId;
+        payload.reminderId = reminderId;
       }
     }
 
-// Always include reminderOffset (null = No Reminder)
-(payload as any).reminderOffset = reminderOffset;
+    // Always include reminderOffset (null = No Reminder)
+    payload.reminderOffset = reminderOffset;
 
+    // ---- Update Redux ----
     if (task) {
+      // Editing existing task
       dispatch(updateTask({ id: task.id, updated: payload }));
     } else {
-      dispatch(addTask(payload));
+      // Creating new task
+      const newTask: Task = {
+        id: idForTask,
+        ...payload,
+      };
+      dispatch(addTask(newTask as any));
+    }
+
+    // ---- Sync to Firestore for Firebase-auth users ----
+    const currentUser = auth.currentUser;
+    if (currentUser && currentUser.email === ownerEmail) {
+      const fullTask: Task = {
+        id: task?.id ?? idForTask,
+        ...payload,
+      };
+
+      try {
+        await upsertTaskForUser(fullTask);
+      } catch (err) {
+        console.warn("Failed to sync task to Firestore:", err);
+        // We still navigate back; local Redux state is already updated.
+      }
     }
 
     router.back();
@@ -217,14 +255,21 @@ export default function AddEditScreen() {
           {dueDate
             ? dueDate.toLocaleString("en-CA", {
                 dateStyle: "medium",
-                ...(enableTime ? { timeStyle: "short" } : {})
+                ...(enableTime ? { timeStyle: "short" } : {}),
               })
             : "Select Due Date"}
         </Text>
       </Pressable>
 
       {showDatePicker && (
-        <View style={{ marginBottom: 12, backgroundColor: colors.white, borderRadius: 8, padding: 12 }}>
+        <View
+          style={{
+            marginBottom: 12,
+            backgroundColor: colors.white,
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
           <DateTimePicker
             value={dueDate || new Date()}
             mode={enableTime ? "datetime" : "date"}
@@ -241,8 +286,16 @@ export default function AddEditScreen() {
           />
 
           {/* Switch to toggle time selection */}
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 12 }}>
-            <Text style={[styles.label, { marginRight: 10}]}>Include Time</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              marginTop: 12,
+            }}
+          >
+            <Text style={[styles.label, { marginRight: 10 }]}>
+              Include Time
+            </Text>
             <Switch
               value={enableTime}
               onValueChange={setEnableTime}
@@ -251,7 +304,7 @@ export default function AddEditScreen() {
           </View>
         </View>
       )}
-      
+
       {dueDate && (
         <Pressable
           onPress={() => setDueDate(undefined)}
@@ -267,10 +320,8 @@ export default function AddEditScreen() {
         style={styles.dropdown}
       >
         <Text style={styles.dropdownText}>
-          {
-            reminderOptions.find((opt) => opt.value === reminderOffset)?.label ??
-            "Select reminder"
-          }
+          {reminderOptions.find((opt) => opt.value === reminderOffset)?.label ??
+            "Select reminder"}
         </Text>
       </Pressable>
 
@@ -323,6 +374,7 @@ export default function AddEditScreen() {
           </View>
         </View>
       </Modal>
+
       <Modal
         visible={reminderModalVisible}
         transparent
@@ -333,7 +385,7 @@ export default function AddEditScreen() {
           <View style={styles.modalContainer}>
             {reminderOptions.map((option) => (
               <Pressable
-                key={option.value}
+                key={option.value ?? "no-reminder"}
                 style={styles.modalOption}
                 onPress={() => {
                   setReminderOffset(option.value);

@@ -36,6 +36,8 @@ import {
   signOut,
 } from "firebase/auth";
 
+import { fetchTasksForUser } from "../Service/userTasksBackend";
+
 type AuthMode = "login" | "signup";
 
 function showToast(message: string) {
@@ -90,6 +92,16 @@ export default function HomeScreen() {
     }, 0);
   };
 
+  const loadCloudTasks = async (userEmail: string) => {
+    try {
+      const cloudTasks = await fetchTasksForUser(userEmail);
+      dispatch(setTasks(cloudTasks));
+    } catch (err) {
+      console.warn("Failed to load tasks from Firestore for user:", userEmail, err);
+      // If this fails, we just keep whatever is currently in Redux.
+    }
+  };
+
   const handleAuthSubmit = async () => {
     setError(null);
 
@@ -139,7 +151,9 @@ export default function HomeScreen() {
     // --- LOGIN MODE (local AsyncStorage) ---
     if (authMode === "login") {
       if (!users[email]) {
-        setError("No such user in local storage. Please sign up first or use Firebase.");
+        setError(
+          "No such user in local storage. Please sign up first or use Firebase."
+        );
         return;
       }
 
@@ -159,8 +173,67 @@ export default function HomeScreen() {
     }
   };
 
-  // Firebase sign up or login (if email already exists)
-  const handleFirebaseSignUpOrLogin = async () => {
+  // 🔹 Firebase LOGIN (Login tab)
+  const handleFirebaseLogin = async () => {
+    setError(null);
+
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password.trim();
+
+    if (!trimmedEmail || !trimmedPassword) {
+      setError("Email and password are required.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      const loginCred = await signInWithEmailAndPassword(
+        auth,
+        trimmedEmail,
+        trimmedPassword
+      );
+
+      const firebaseEmail = loginCred.user.email ?? trimmedEmail;
+
+      // Ensure we also store this account in local AsyncStorage
+      const users = await loadUsers();
+      const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
+      await saveUsers(newUsers);
+
+      setIsAuthenticated(true);
+      setCurrentUserEmail(firebaseEmail);
+
+      requestNotificationPermission().then(() => {
+        scheduleDailyReminder();
+      });
+
+      await loadCloudTasks(firebaseEmail);
+
+      showToast("Firebase login successful.");
+    } catch (err: any) {
+      console.warn("Firebase login error:", err);
+
+      if (err.code === "auth/user-not-found") {
+        setError("No Firebase account found for this email. Please sign up first.");
+        return;
+      }
+
+      if (err.code === "auth/wrong-password") {
+        setError("Incorrect password for this Firebase account.");
+        return;
+      }
+
+      setError("Firebase login failed. Please try again.");
+    }
+  };
+
+  // 🔹 Firebase SIGN UP (Signup tab)
+  const handleFirebaseSignup = async () => {
     setError(null);
 
     const trimmedEmail = email.trim();
@@ -178,20 +251,17 @@ export default function HomeScreen() {
       return;
     }
 
-    // When in signup mode we still want to enforce confirm password
-    if (authMode === "signup") {
-      if (!trimmedConfirm) {
-        setError("Please confirm your password.");
-        return;
-      }
-      if (trimmedPassword !== trimmedConfirm) {
-        setError("Passwords do not match.");
-        return;
-      }
+    if (!trimmedConfirm) {
+      setError("Please confirm your password.");
+      return;
+    }
+
+    if (trimmedPassword !== trimmedConfirm) {
+      setError("Passwords do not match.");
+      return;
     }
 
     try {
-      // 1. First try to SIGN UP in Firebase
       const cred = await createUserWithEmailAndPassword(
         auth,
         trimmedEmail,
@@ -200,12 +270,11 @@ export default function HomeScreen() {
 
       const firebaseEmail = cred.user.email ?? trimmedEmail;
 
-      // 2. Save to local AsyncStorage
+      // Also store in local AsyncStorage as a convenience
       const users = await loadUsers();
       const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
       await saveUsers(newUsers);
 
-      // 3. Log in locally
       setIsAuthenticated(true);
       setCurrentUserEmail(firebaseEmail);
 
@@ -213,54 +282,23 @@ export default function HomeScreen() {
         scheduleDailyReminder();
       });
 
+      await loadCloudTasks(firebaseEmail);
+
       showToast("Firebase sign up successful! You are now logged in.");
     } catch (err: any) {
       console.warn("Firebase sign up error:", err);
 
-      // If email already exists → try LOGIN
       if (err.code === "auth/email-already-in-use") {
-        try {
-          const loginCred = await signInWithEmailAndPassword(
-            auth,
-            trimmedEmail,
-            trimmedPassword
-          );
-
-          const firebaseEmail = loginCred.user.email ?? trimmedEmail;
-
-          // Ensure we also store this account in local AsyncStorage
-          const users = await loadUsers();
-          const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
-          await saveUsers(newUsers);
-
-          setIsAuthenticated(true);
-          setCurrentUserEmail(firebaseEmail);
-
-          requestNotificationPermission().then(() => {
-            scheduleDailyReminder();
-          });
-
-          showToast("Email already exists — logged in successfully.");
-          return;
-        } catch (loginErr: any) {
-          console.warn(
-            "Firebase login after email-in-use failed:",
-            loginErr
-          );
-          setError(
-            "Email already exists, and login with this password failed."
-          );
-          return;
-        }
+        setError("This email is already registered. Please login instead.");
+        return;
       }
 
-      // General error cases
       if (err.code === "auth/weak-password") {
         setError("Password should be at least 6 characters.");
         return;
       }
 
-      setError("Firebase sign up / login failed. Please try again.");
+      setError("Firebase sign up failed. Please try again.");
     }
   };
 
@@ -418,7 +456,7 @@ export default function HomeScreen() {
             {authMode === "login" ? "Login (Local)" : "Sign Up (Local)"}
           </PrimaryButton>
 
-          {/* Clear all users + tasks */}
+          {/* Clear all users + tasks (local) */}
           <TouchableOpacity
             onPress={handleClearAllUsers}
             style={styles.clearUsersButton}
@@ -428,16 +466,28 @@ export default function HomeScreen() {
             </Text>
           </TouchableOpacity>
 
-          {/* Separator + Firebase button on LOGIN tab */}
+          {/* Firebase section per tab */}
           {authMode === "login" && (
             <>
               <View style={styles.separator} />
               <PrimaryButton
-                onPress={handleFirebaseSignUpOrLogin}
+                onPress={handleFirebaseLogin}
                 style={styles.firebaseButton}
                 testID="firebase-auth-button"
               >
-                Login / Sign Up with Firebase
+                Login with Firebase
+              </PrimaryButton>
+            </>
+          )}
+
+          {authMode === "signup" && (
+            <>
+              <View style={styles.separator} />
+              <PrimaryButton
+                onPress={handleFirebaseSignup}
+                style={styles.firebaseButton}
+              >
+                Sign Up with Firebase
               </PrimaryButton>
             </>
           )}

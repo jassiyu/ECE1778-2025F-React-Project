@@ -1,18 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "../store/store";
-
-export interface Task {
-  id: string;
-  title: string;
-  description?: string;
-  dueDate?: string; // 保存成 "YYYY-MM-DD"
-  priority: "low" | "medium" | "high";
-  completed: boolean;
-  imageUri?: string | null;
-  ownerEmail: string;        // ⭐ 属于哪个用户
-  reminderId?: string | null; // 如果有通知的话，可选
-  reminderOffset?: number | null;
-}
+import type { Task } from "../types";
 
 interface TasksState {
   tasks: Task[];
@@ -22,38 +10,64 @@ const initialState: TasksState = {
   tasks: [],
 };
 
+// We allow either a full Task (with id) or a Task without id.
+type NewTaskPayload = Omit<Task, "id"> | Task;
+
+type UpdateTaskPayload = {
+  id: string;
+  updated: Partial<Omit<Task, "id">>;
+};
+
 const tasksSlice = createSlice({
   name: "tasks",
   initialState,
   reducers: {
+    // Replace all tasks at once (used when loading from storage / Firestore)
     setTasks(state, action: PayloadAction<Task[]>) {
       state.tasks = action.payload;
     },
-    addTask(state, action: PayloadAction<Omit<Task, "id">>) {
-      // 简单起见，如果你 id 在外面生成，也可以写成 PayloadAction<Task>
-      const newId = Date.now().toString();
-      state.tasks.push({ ...action.payload, id: newId });
+
+    // Add a task. If id is not provided, generate one.
+    addTask(state, action: PayloadAction<NewTaskPayload>) {
+      const payload = action.payload as any;
+
+      // If the caller passed an id, use it; otherwise generate one.
+      const id: string = (payload as Task).id ?? Date.now().toString();
+
+      const newTask: Task = {
+        ...payload,
+        id,
+      };
+
+      state.tasks.push(newTask);
     },
-    updateTask(
-      state,
-      action: PayloadAction<{ id: string; updated: Partial<Task> }>
-    ) {
+
+    // Update a task by id
+    updateTask(state, action: PayloadAction<UpdateTaskPayload>) {
       const { id, updated } = action.payload;
       const index = state.tasks.findIndex((t) => t.id === id);
       if (index !== -1) {
-        state.tasks[index] = { ...state.tasks[index], ...updated };
+        state.tasks[index] = {
+          ...state.tasks[index],
+          ...updated,
+        };
       }
     },
+
+    // Delete a task by id
     deleteTask(state, action: PayloadAction<string>) {
-      state.tasks = state.tasks.filter((t) => t.id !== action.payload);
+      const id = action.payload;
+      state.tasks = state.tasks.filter((t) => t.id !== id);
     },
   },
 });
 
 export const { setTasks, addTask, updateTask, deleteTask } = tasksSlice.actions;
 
+// Selector: get all tasks
 export const selectTasks = (state: RootState) => state.tasks.tasks;
 
+// Selector: get one task by id
 export const selectTaskById = (state: RootState, id: string) =>
   state.tasks.tasks.find((t) => t.id === id);
 
