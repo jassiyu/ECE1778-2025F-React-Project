@@ -163,7 +163,7 @@ export default function AddEditScreen() {
       dueDate: dueDate ? dueDate.toISOString() : "",
       priority,
       completed,
-      imageUri,
+      imageUri: imageUri ?? null,
       ownerEmail, // ⭐ 保存 ownerEmail
       reminderOffset, // how early to remind
     };

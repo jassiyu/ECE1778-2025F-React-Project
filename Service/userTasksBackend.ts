@@ -34,10 +34,15 @@ export async function getTasksForUser(ownerEmail: string): Promise<Task[]> {
       priority: data.priority ?? "medium",
       completed: !!data.completed,
       ownerEmail: data.ownerEmail ?? ownerEmail,
-      imageUri: data.imageUri ?? undefined, // 👈 keep remote image URL
+      // Firestore may have string or null here – both are OK with Task type
+      imageUri:
+        data.imageUri === undefined ? null : (data.imageUri as string | null),
       reminderOffset:
-        data.reminderOffset !== undefined ? data.reminderOffset : null,
-      reminderId: data.reminderId ?? undefined,
+        data.reminderOffset !== undefined
+          ? (data.reminderOffset as number | null)
+          : null,
+      reminderId:
+        data.reminderId === undefined ? null : (data.reminderId as string | null),
     };
 
     return task;
@@ -59,8 +64,16 @@ export async function upsertTaskForUser(task: Task): Promise<void> {
 
   const ref = doc(db, COLLECTION_NAME, task.id);
 
-  // Persist the whole Task object
-  await setDoc(ref, task, { merge: true });
+  // 🔸 Scrub all `undefined` values, because Firestore does not allow them.
+  //    (null is OK, missing field is OK; only `undefined` is forbidden.)
+  const cleaned: any = { ...task };
+  Object.keys(cleaned).forEach((key) => {
+    if (cleaned[key] === undefined) {
+      delete cleaned[key];
+    }
+  });
+
+  await setDoc(ref, cleaned, { merge: true });
 }
 
 // 🔹 Delete a single task document from Firestore by its id
