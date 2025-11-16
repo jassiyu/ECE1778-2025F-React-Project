@@ -6,10 +6,13 @@ import { deleteTask } from "../features/taskSlice";
 import { Task } from "../types";
 import ActionButton from "./ActionButton";
 import Card from "./Card";
+
 import { colors } from "../constants/colors";
+import { textStyles } from "../styles/textStyles";
+import { cardStyles } from "../styles/cardStyles";
+
 import { auth } from "../Service/firebase";
 import { deleteTaskForUser } from "../Service/userTasksBackend";
-
 
 type Props = {
   task: Task;
@@ -20,10 +23,8 @@ export default function TaskItem({ task }: Props) {
   const dispatch = useDispatch<AppDispatch>();
 
   const handleDelete = async () => {
-    // Always remove from local Redux state
     dispatch(deleteTask(task.id));
 
-    // If this is a Firebase-auth user and they own this task, also delete from Firestore
     const currentUser = auth.currentUser;
     if (currentUser && currentUser.email === task.ownerEmail) {
       try {
@@ -34,62 +35,58 @@ export default function TaskItem({ task }: Props) {
     }
   };
 
-
   return (
-    <Card style={styles.card}>
-      <Pressable
-        style={({ pressed }) => [styles.content, { opacity: pressed ? 0.6 : 1 }]}
-        onPress={() => router.push(`/details/${task.id}`)}
-      >
-        <Text style={styles.text}>Title: {task.title}</Text>
-        {task.dueDate && (
-          <Text style={styles.text}>
-            Due:{" "}
-            {new Date(task.dueDate).toLocaleString("en-CA", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
-          </Text>
-        )}
-        <Text style={styles.text}>
-          Status: {task.completed ? "Completed" : "Ongoing"}
-        </Text>
-        {task.priority && <Text style={styles.text}>Priority: {task.priority}</Text>}
-      </Pressable>
-
-      <View style={styles.buttons}>
-        <ActionButton
-          variant="primary"
-          onPress={() => router.push(`/add-edit?id=${task.id}`)}
+    <Card>
+      <View style={cardStyles.innerRow}>
+        <Pressable
+          style={({ pressed }) => [
+            cardStyles.innerContent,
+            { opacity: pressed ? 0.6 : 1 },
+          ]}
+          onPress={() => router.push(`/details/${task.id}`)}
         >
-          Edit
-        </ActionButton>
+          <Text style={styles.text}>Title: {task.title}</Text>
 
-        <ActionButton variant="danger" onPress={handleDelete}>
-          Delete
-        </ActionButton>
+          {task.dueDate && (
+            <Text style={styles.text}>
+              Due:{" "}
+              {new Date(task.dueDate).toLocaleString("en-CA", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </Text>
+          )}
+
+          <Text style={styles.text}>
+            Status: {task.completed ? "Completed" : "Ongoing"}
+          </Text>
+
+          {task.priority && (
+            <Text style={styles.text}>Priority: {task.priority}</Text>
+          )}
+        </Pressable>
+
+        <View style={cardStyles.actionColumn}>
+          <ActionButton
+            variant="primary"
+            onPress={() => router.push(`/add-edit?id=${task.id}`)}
+          >
+            Edit
+          </ActionButton>
+
+          <ActionButton variant="danger" onPress={handleDelete}>
+            Delete
+          </ActionButton>
+        </View>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  content: {
-    flex: 1,
-    flexDirection: "column",
-  },
   text: {
-    fontSize: 16,
+    ...textStyles.body,
     color: colors.textPrimary,
-    marginVertical: 3,
-  },
-  buttons: {
-    flexDirection: "column",
-    gap: 10,
+    marginVertical: 2,
   },
 });

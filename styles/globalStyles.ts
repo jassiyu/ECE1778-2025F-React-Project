@@ -4,20 +4,23 @@ import { colors } from "../constants/colors";
 export const globalStyles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 15,
+    paddingHorizontal: 20,
+    paddingVertical: 15,
     backgroundColor: colors.background,
   },
+
   headerText: {
-    fontSize: 24,
-    fontWeight: "bold",
+    fontSize: 26,
+    fontWeight: "700",
     color: colors.textPrimary,
-    textAlign: "center",
-    marginBottom: 10,
+    textAlign: "left",
+    marginBottom: 20,
   },
+
   emptyText: {
-    marginTop: 20,
+    marginTop: 30,
     fontSize: 16,
-    color: "#999",
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

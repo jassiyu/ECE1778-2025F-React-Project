@@ -1,5 +1,3 @@
-// app/index.tsx
-
 import React, { useState, useRef } from "react";
 import {
   View,
@@ -20,7 +18,10 @@ import { selectTasks, setTasks } from "../features/taskSlice";
 import type { AppDispatch } from "../store/store";
 import * as taskStorage from "../storage/taskStorage";
 
+import { colors } from "../constants/colors";
 import { globalStyles } from "../styles/globalStyles";
+import { textStyles } from "../styles/textStyles";
+import { inputStyles } from "../styles/inputStyles";
 import TaskItem from "../components/TaskItem";
 import PrimaryButton from "../components/PrimaryButton";
 
@@ -349,7 +350,7 @@ export default function HomeScreen() {
   if (!isAuthenticated) {
     return (
       <View style={globalStyles.container}>
-        <Text style={globalStyles.headerText}>Welcome</Text>
+        <Text style={textStyles.h1}>Welcome</Text>
 
         {/* Login / Sign Up Tabs */}
         <View style={styles.authTabs}>
@@ -406,7 +407,7 @@ export default function HomeScreen() {
             placeholder="Enter your email"
             keyboardType="email-address"
             autoCapitalize="none"
-            style={styles.input}
+            style={inputStyles.input}
           />
 
           <Text style={styles.label}>Password</Text>
@@ -415,7 +416,7 @@ export default function HomeScreen() {
             onChangeText={setPassword}
             placeholder="Enter your password"
             secureTextEntry
-            style={styles.input}
+            style={inputStyles.input}
           />
 
           {authMode === "signup" && (
@@ -426,7 +427,7 @@ export default function HomeScreen() {
                 onChangeText={setConfirmPassword}
                 placeholder="Confirm your password"
                 secureTextEntry
-                style={styles.input}
+                style={inputStyles.input}
               />
             </>
           )}
@@ -470,7 +471,7 @@ export default function HomeScreen() {
   return (
     <View style={globalStyles.container}>
       <View style={styles.headerRow}>
-        <Text style={globalStyles.headerText}>Task Manager</Text>
+        <Text style={textStyles.h2}>Task Manager</Text>
         <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
@@ -518,27 +519,28 @@ const styles = StyleSheet.create({
   // AUTH STYLES
   authTabs: {
     flexDirection: "row",
+    backgroundColor: colors.card,
     marginTop: 16,
     marginBottom: 16,
     borderRadius: 8,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: colors.border,
   },
   authTab: {
     flex: 1,
     paddingVertical: 10,
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+    borderRadius: 10,
   },
-  authTabActive: { backgroundColor: "#007AFF" },
-  authTabText: { fontSize: 16, fontWeight: "500", color: "#333" },
-  authTabTextActive: { color: "#fff" },
+  authTabActive: { backgroundColor: colors.primary },
+  authTabText: { fontSize: textStyles.body.fontSize, fontWeight: "600", color: colors.textPrimary },
+  authTabTextActive: { color: colors.white},
   authForm: { width: "100%", marginTop: 8 },
-  label: { fontSize: 14, marginBottom: 4, marginTop: 12, color: "#333" },
+  label: { fontSize: 14, marginBottom: 4, marginTop: 12, color: colors.textPrimary},
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -583,13 +585,13 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: colors.border,
   },
-  logoutButtonText: { fontSize: 14, color: "#333" },
+  logoutButtonText: { fontSize: 14, color: colors.textPrimary },
   loggedInText: {
     alignSelf: "flex-start",
     marginBottom: 12,
     fontSize: 14,
-    color: "#555",
+    color: colors.textSecondary,
   },
 });
