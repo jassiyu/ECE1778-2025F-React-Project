@@ -1,5 +1,5 @@
 // Service/userTasksBackend.ts
-// Firestore CRUD helpers for REAL user tasks (not sample/explore tasks).
+// Firestore CRUD helpers for REAL user tasks (per Firebase user)
 
 import {
   collection,
@@ -10,56 +10,56 @@ import {
   setDoc,
   deleteDoc,
 } from "firebase/firestore";
-import { db } from "./firebase"; // assumes firebase.ts exports `db`
+import { db } from "./firebase"; // make sure firebase.ts exports `db`
 import type { Task } from "../types";
 
 const COLLECTION_NAME = "userTasks";
 
-// 🔹 Load all tasks that belong to one user (by ownerEmail)
-export async function fetchTasksForUser(ownerEmail: string): Promise<Task[]> {
-  if (!ownerEmail) {
-    return [];
-  }
+// 🔹 Load all tasks for a given user from Firestore
+export async function getTasksForUser(ownerEmail: string): Promise<Task[]> {
+  if (!ownerEmail) return [];
 
   const colRef = collection(db, COLLECTION_NAME);
   const q = query(colRef, where("ownerEmail", "==", ownerEmail));
+  const snap = await getDocs(q);
 
-  const snapshot = await getDocs(q);
+  const tasks: Task[] = snap.docs.map((d) => {
+    const data = d.data() as any;
 
-  return snapshot.docs.map((docSnap) => {
-    const data = docSnap.data() as Partial<Task>;
-
-    // Ensure we always return a complete Task object
     const task: Task = {
-      id: docSnap.id,
+      id: d.id,
       title: data.title ?? "",
       description: data.description ?? "",
-      dueDate: data.dueDate, // usually ISO string or undefined
-      priority: (data.priority as Task["priority"]) ?? "medium",
-      completed: data.completed ?? false,
-      imageUri: data.imageUri ?? undefined,
-      ownerEmail: (data.ownerEmail as string) ?? ownerEmail,
-      reminderId: data.reminderId ?? undefined,
+      dueDate: data.dueDate ?? "",
+      priority: data.priority ?? "medium",
+      completed: !!data.completed,
+      ownerEmail: data.ownerEmail ?? ownerEmail,
+      imageUri: data.imageUri ?? undefined, // 👈 keep remote image URL
       reminderOffset:
-        data.reminderOffset !== undefined
-          ? (data.reminderOffset as number | null)
-          : null,
+        data.reminderOffset !== undefined ? data.reminderOffset : null,
+      reminderId: data.reminderId ?? undefined,
     };
 
     return task;
   });
+
+  return tasks;
 }
 
-// 🔹 Create or update a single task document in Firestore
-// Uses task.id as the Firestore document ID.
+// 🔹 Upsert (create or update) a user task in Firestore
 export async function upsertTaskForUser(task: Task): Promise<void> {
   if (!task.id) {
-    throw new Error("Task must have an id to be saved to Firestore.");
+    console.warn("upsertTaskForUser: task.id is missing");
+    return;
+  }
+  if (!task.ownerEmail) {
+    console.warn("upsertTaskForUser: ownerEmail is missing");
+    return;
   }
 
   const ref = doc(db, COLLECTION_NAME, task.id);
 
-  // We persist the whole Task object; it's fine if it has extra fields.
+  // Persist the whole Task object
   await setDoc(ref, task, { merge: true });
 }
 

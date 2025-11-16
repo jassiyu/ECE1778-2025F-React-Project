@@ -1,4 +1,7 @@
-import { View, Text, StyleSheet, Image } from "react-native";
+// app/details/[id].tsx
+
+import React from "react";
+import { View, Text, StyleSheet, Image, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
 import { deleteTask, selectTaskById } from "../../features/taskSlice";
@@ -6,9 +9,6 @@ import type { RootState, AppDispatch } from "../../store/store";
 import { globalStyles } from "../../styles/globalStyles";
 import TaskCard from "../../components/TaskCard";
 import ActionButton from "../../components/ActionButton";
-import { auth } from "../../Service/firebase";
-import { deleteTaskForUser } from "../../Service/userTasksBackend";
-
 
 export default function DetailsScreen() {
   const router = useRouter();
@@ -29,23 +29,20 @@ export default function DetailsScreen() {
     );
   }
 
-  const handleDelete = async () => {
-    // Always remove from local Redux state
-    dispatch(deleteTask(task.id));
-
-    // If this is a Firebase-auth user and they own this task, also delete from Firestore
-    const currentUser = auth.currentUser;
-    if (currentUser && currentUser.email === task.ownerEmail) {
-      try {
-        await deleteTaskForUser(task.id);
-      } catch (err) {
-        console.warn("Failed to delete task from Firestore:", err);
-      }
-    }
-
-    router.push("/");
+  const handleDelete = () => {
+    Alert.alert("Delete Task", "Are you sure you want to delete this task?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          dispatch(deleteTask(task.id));
+          // 👇 go back to the previous screen instead of pushing "/"
+          router.back();
+        },
+      },
+    ]);
   };
-
 
   return (
     <View style={globalStyles.container}>
