@@ -142,7 +142,9 @@ export default function HomeScreen() {
     // --- LOGIN MODE (local AsyncStorage) ---
     if (authMode === "login") {
       if (!users[email]) {
-        setError("No such user in local storage. Please sign up first or use Firebase.");
+        setError(
+          "No such user in local storage. Please sign up first or use Firebase."
+        );
         return;
       }
 
@@ -151,8 +153,8 @@ export default function HomeScreen() {
         return;
       }
 
-  setIsAuthenticated(true);
-  setCurrentUserEmail(email);
+      setIsAuthenticated(true);
+      setCurrentUserEmail(email);
 
       requestNotificationPermission().then(() => {
         scheduleDailyReminder();
@@ -162,8 +164,74 @@ export default function HomeScreen() {
     }
   };
 
-  // Firebase sign up or login (if email already exists)
-  const handleFirebaseSignUpOrLogin = async () => {
+  // 🔹 Firebase LOGIN (Login tab)
+  const handleFirebaseLogin = async () => {
+    setError(null);
+
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password.trim();
+
+    if (!trimmedEmail || !trimmedPassword) {
+      setError("Email and password are required.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      const loginCred = await signInWithEmailAndPassword(
+        auth,
+        trimmedEmail,
+        trimmedPassword
+      );
+
+      const firebaseEmail = loginCred.user.email ?? trimmedEmail;
+
+      // Ensure we also store this account in local AsyncStorage
+      const users = await loadUsers();
+      const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
+      await saveUsers(newUsers);
+
+      // Load tasks from Firestore for this user
+      try {
+        const remoteTasks = await getTasksForUser(firebaseEmail);
+        dispatch(setTasks(remoteTasks));
+        await taskStorage.saveTasks(remoteTasks);
+      } catch (loadErr) {
+        console.warn("Failed to load tasks from Firestore after login:", loadErr);
+      }
+
+      setIsAuthenticated(true);
+      setCurrentUserEmail(firebaseEmail);
+
+      requestNotificationPermission().then(() => {
+        scheduleDailyReminder();
+      });
+
+      showToast("Firebase login successful.");
+    } catch (err: any) {
+      console.warn("Firebase login error:", err);
+
+      if (err.code === "auth/user-not-found") {
+        setError("No Firebase account found for this email. Please sign up first.");
+        return;
+      }
+
+      if (err.code === "auth/wrong-password") {
+        setError("Incorrect password for this Firebase account.");
+        return;
+      }
+
+      setError("Firebase login failed. Please try again.");
+    }
+  };
+
+  // 🔹 Firebase SIGN UP (Sign Up tab)
+  const handleFirebaseSignup = async () => {
     setError(null);
 
     const trimmedEmail = email.trim();
@@ -181,20 +249,17 @@ export default function HomeScreen() {
       return;
     }
 
-    // When in signup mode we still want to enforce confirm password
-    if (authMode === "signup") {
-      if (!trimmedConfirm) {
-        setError("Please confirm your password.");
-        return;
-      }
-      if (trimmedPassword !== trimmedConfirm) {
-        setError("Passwords do not match.");
-        return;
-      }
+    if (!trimmedConfirm) {
+      setError("Please confirm your password.");
+      return;
+    }
+    if (trimmedPassword !== trimmedConfirm) {
+      setError("Passwords do not match.");
+      return;
     }
 
     try {
-      // 1. First try to SIGN UP in Firebase
+      // 1. SIGN UP in Firebase
       const cred = await createUserWithEmailAndPassword(
         auth,
         trimmedEmail,
@@ -208,7 +273,7 @@ export default function HomeScreen() {
       const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
       await saveUsers(newUsers);
 
-      // 3. Load tasks from Firestore for this user (might be empty, but it's correct)
+      // 3. Load tasks from Firestore for this user (likely empty on first sign up)
       try {
         const remoteTasks = await getTasksForUser(firebaseEmail);
         dispatch(setTasks(remoteTasks));
@@ -229,59 +294,17 @@ export default function HomeScreen() {
     } catch (err: any) {
       console.warn("Firebase sign up error:", err);
 
-      // If email already exists → try LOGIN
       if (err.code === "auth/email-already-in-use") {
-        try {
-          const loginCred = await signInWithEmailAndPassword(
-            auth,
-            trimmedEmail,
-            trimmedPassword
-          );
-
-          const firebaseEmail = loginCred.user.email ?? trimmedEmail;
-
-          // Ensure we also store this account in local AsyncStorage
-          const users = await loadUsers();
-          const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
-          await saveUsers(newUsers);
-
-          // 🔹 Load tasks from Firestore for this existing user
-          try {
-            const remoteTasks = await getTasksForUser(firebaseEmail);
-            dispatch(setTasks(remoteTasks));
-            await taskStorage.saveTasks(remoteTasks);
-          } catch (loadErr) {
-            console.warn("Failed to load tasks from Firestore after login:", loadErr);
-          }
-
-          setIsAuthenticated(true);
-          setCurrentUserEmail(firebaseEmail);
-
-          requestNotificationPermission().then(() => {
-            scheduleDailyReminder();
-          });
-
-          showToast("Email already exists — logged you in instead.");
-          return;
-        } catch (loginErr: any) {
-          console.warn(
-            "Firebase login after email-in-use failed:",
-            loginErr
-          );
-          setError(
-            "Email already exists, and login with this password failed."
-          );
-          return;
-        }
+        setError("This email is already registered. Please login instead.");
+        return;
       }
 
-      // General error cases
       if (err.code === "auth/weak-password") {
         setError("Password should be at least 6 characters.");
         return;
       }
 
-      setError("Firebase sign up / login failed. Please try again.");
+      setError("Firebase sign up failed. Please try again.");
     }
   };
 
@@ -454,11 +477,24 @@ export default function HomeScreen() {
             <>
               <View style={styles.separator} />
               <PrimaryButton
-                onPress={handleFirebaseSignUpOrLogin}
+                onPress={handleFirebaseLogin}
                 style={styles.firebaseButton}
                 testID="firebase-auth-button"
               >
-                Login / Sign Up with Firebase
+                Login with Firebase
+              </PrimaryButton>
+            </>
+          )}
+
+          {/* Firebase button on SIGNUP tab */}
+          {authMode === "signup" && (
+            <>
+              <View style={styles.separator} />
+              <PrimaryButton
+                onPress={handleFirebaseSignup}
+                style={styles.firebaseButton}
+              >
+                Sign Up with Firebase
               </PrimaryButton>
             </>
           )}
@@ -534,18 +570,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   authTabActive: { backgroundColor: colors.primary },
-  authTabText: { fontSize: textStyles.body.fontSize, fontWeight: "600", color: colors.textPrimary },
-  authTabTextActive: { color: colors.white},
+  authTabText: {
+    fontSize: textStyles.body.fontSize,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  authTabTextActive: { color: colors.white },
   authForm: { width: "100%", marginTop: 8 },
-  label: { fontSize: 14, marginBottom: 4, marginTop: 12, color: colors.textPrimary},
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+  label: {
     fontSize: 14,
-    backgroundColor: "#fff",
+    marginBottom: 4,
+    marginTop: 12,
+    color: colors.textPrimary,
   },
   errorText: { color: "red", marginTop: 8 },
   authButton: { marginTop: 20 },
