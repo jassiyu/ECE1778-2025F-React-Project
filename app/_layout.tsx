@@ -19,11 +19,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={
           {
-            headerStyle: {backgroundColor: colors.primary},
+            headerStyle: { backgroundColor: colors.primary },
             headerTintColor: colors.white,
-            headerTitleStyle: {fontWeight: "bold"},
             headerTitleAlign: "center",
-            headerBackTitle: "Back",
           }
         }
       >

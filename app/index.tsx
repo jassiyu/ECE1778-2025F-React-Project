@@ -151,8 +151,8 @@ export default function HomeScreen() {
         return;
       }
 
-      setIsAuthenticated(true);
-      setCurrentUserEmail(email);
+  setIsAuthenticated(true);
+  setCurrentUserEmail(email);
 
       requestNotificationPermission().then(() => {
         scheduleDailyReminder();
