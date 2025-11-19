@@ -13,6 +13,7 @@ import { cardStyles } from "../styles/cardStyles";
 
 import { auth } from "../Service/firebase";
 import { deleteTaskForUser } from "../Service/userTasksBackend";
+import { MaterialIcons } from "@expo/vector-icons";
 
 type Props = {
   task: Task;
@@ -71,11 +72,12 @@ export default function TaskItem({ task }: Props) {
             variant="primary"
             onPress={() => router.push(`/add-edit?id=${task.id}`)}
           >
-            Edit
+            
+            <MaterialIcons name="edit" size={20} color="Blue" />
           </ActionButton>
 
           <ActionButton variant="danger" onPress={handleDelete}>
-            Delete
+            <MaterialIcons name="delete" size={20} color="Red" />
           </ActionButton>
         </View>
       </View>

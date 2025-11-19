@@ -41,5 +41,9 @@
       "node_modules/(?!(jest-)?react-native|@react-native(-community)?|@react-native-async-storage/async-storage|@react-native-picker/picker|@react-navigation/|@sentry/react-native|react-redux|@reduxjs/toolkit|expo(-.*)?|immer)"
     ]
   },
-  "private": true
+  "private": true,
+  "scripts": {
+    "android": "expo run:android",
+    "ios": "expo run:ios"
+  }
 }

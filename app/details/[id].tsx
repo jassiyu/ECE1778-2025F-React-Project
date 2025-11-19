@@ -7,6 +7,7 @@ import type { RootState, AppDispatch } from "../../store/store";
 import { globalStyles } from "../../styles/globalStyles";
 import TaskCard from "../../components/TaskCard";
 import ActionButton from "../../components/ActionButton";
+import { MaterialIcons } from "@expo/vector-icons";
 
 export default function DetailsScreen() {
   const router = useRouter();
@@ -68,7 +69,7 @@ export default function DetailsScreen() {
           style={styles.button}
           testID="edit-button"
         >
-          Edit
+          <MaterialIcons name="edit" size={20} color="Blue" />
         </ActionButton>
         <ActionButton
           variant="danger"
@@ -76,7 +77,7 @@ export default function DetailsScreen() {
           style={styles.button}
           testID="delete-button"
         >
-          Delete
+          <MaterialIcons name="delete" size={20} color="Red" />
         </ActionButton>
       </View>
     </View>

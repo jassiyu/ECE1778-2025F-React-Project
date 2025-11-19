@@ -1,6 +1,3 @@
-// CameraButton.tsx
-// A button that opens the camera, captures a photo, and returns the URI to the parent.
-
 import React, { useState } from "react";
 import {
   Pressable,
@@ -13,80 +10,100 @@ import {
 import * as ImagePicker from "expo-image-picker";
 
 type Props = {
-  // onCapture: callback to return the captured photo URI to parent
   onCapture: (uri: string) => void;
 };
 
 export default function CameraButton({ onCapture }: Props) {
   const [imageUri, setImageUri] = useState<string | null>(null);
 
-  // Hook for camera permissions (from expo-image-picker)
-  const [permission, requestPermission] = ImagePicker.useCameraPermissions();
+  // Camera permissions
+  const [cameraPermission, requestCameraPermission] =
+    ImagePicker.useCameraPermissions();
 
-  const handlePress = async () => {
-    // 1. Ensure we have permission
-    let hasPermission = permission?.granted;
+  // Media library permissions
+  const [libraryPermission, requestLibraryPermission] =
+    ImagePicker.useMediaLibraryPermissions();
+
+  // --- TAKE PHOTO ---
+  const handleTakePhoto = async () => {
+    let hasPermission = cameraPermission?.granted;
 
     if (!hasPermission) {
-      const { granted, canAskAgain } = await requestPermission();
-
+      const { granted } = await requestCameraPermission();
       if (!granted) {
-        // User denied permission
-        if (!canAskAgain) {
-          Alert.alert(
-            "Camera Permission",
-            "Camera access was denied. Please enable it in system settings to take photos."
-          );
-        } else {
-          Alert.alert(
-            "Camera Permission",
-            "Camera access is required to attach photos to tasks."
-          );
-        }
+        Alert.alert(
+          "Camera Permission",
+          "Camera access is required to take photos."
+        );
         return;
       }
-
       hasPermission = granted;
     }
 
-    if (!hasPermission) {
-      return;
-    }
-
-    // 2. Launch the camera
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       quality: 0.7,
     });
 
-    // 3. If user cancelled, do nothing
-    if (result.canceled) {
-      return;
+    if (!result.canceled) {
+      const uri = result.assets[0].uri;
+      setImageUri(uri);
+      onCapture(uri);
+    }
+  };
+
+  // --- PICK FROM LIBRARY ---
+  const handlePickFromLibrary = async () => {
+    let hasPermission = libraryPermission?.granted;
+
+    if (!hasPermission) {
+      const { granted } = await requestLibraryPermission();
+      if (!granted) {
+        Alert.alert(
+          "Permission Needed",
+          "Photo library access is required to attach images."
+        );
+        return;
+      }
+      hasPermission = granted;
     }
 
-    // 4. Get the URI from the first asset
-    const uri = result.assets[0]?.uri;
-    if (!uri) {
-      return;
-    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.8,
+    });
 
-    // 5. Save locally for preview and pass back to parent
-    setImageUri(uri);
-    onCapture(uri);
+    if (!result.canceled) {
+      const uri = result.assets[0].uri;
+      setImageUri(uri);
+      onCapture(uri);
+    }
   };
 
   return (
-    <Pressable onPress={handlePress} style={styles.button}>
-      <View style={styles.content}>
-        {imageUri && (
-          <Image source={{ uri: imageUri }} style={styles.preview} />
-        )}
-        <Text style={styles.text}>
-          {imageUri ? "Retake Photo" : "Take Photo"}
-        </Text>
-      </View>
-    </Pressable>
+    <View style={styles.row}>
+      {/* Take Photo */}
+      <Pressable onPress={handleTakePhoto} style={styles.button}>
+        <View style={styles.content}>
+          {imageUri && (
+            <Image source={{ uri: imageUri }} style={styles.preview} />
+          )}
+          <Text style={styles.text}>
+            {imageUri ? "Retake" : "Take Photo"}
+          </Text>
+        </View>
+      </Pressable>
+
+      {/* Attach From Library */}
+      <Pressable
+        onPress={handlePickFromLibrary}
+        style={[styles.button, styles.secondary]}
+      >
+        <Text style={styles.text}>Attach Photo</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -97,7 +114,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
     alignSelf: "flex-start",
-    marginTop: 8,
+  },
+  secondary: {
+    backgroundColor: "#34C759",
   },
   content: {
     flexDirection: "row",
@@ -114,5 +133,10 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 6,
     backgroundColor: "#eee",
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10, // spacing between buttons
   },
 });

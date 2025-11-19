@@ -8,12 +8,13 @@ import {
 } from "react-native";
 // TODO: Import colors from constants
 import { colors } from "../constants/colors";
+import { ReactNode } from "react";
 
 type Variant = "primary" | "danger";
 
 type Props = {
   onPress: () => void;
-  children: string;
+  children: ReactNode;
   variant: Variant;
   style?: StyleProp<ViewStyle>;
   testID?: string | undefined;
