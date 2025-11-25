@@ -8,6 +8,8 @@ import { globalStyles } from "../../styles/globalStyles";
 import TaskCard from "../../components/TaskCard";
 import ActionButton from "../../components/ActionButton";
 import { MaterialIcons } from "@expo/vector-icons";
+import { shareTask } from "../../Service/shareTask";      // ✅ from previous step
+import { exportTaskToPdf } from "../../Service/exportTaskPdf"; // ✅ NEW
 
 export default function DetailsScreen() {
   const router = useRouter();
@@ -36,11 +38,18 @@ export default function DetailsScreen() {
         style: "destructive",
         onPress: () => {
           dispatch(deleteTask(task.id));
-          // 👇 go back to the previous screen instead of pushing "/"
           router.back();
         },
       },
     ]);
+  };
+
+  const handleShare = async () => {
+    await shareTask(task);
+  };
+
+  const handleExportPdf = async () => {
+    await exportTaskToPdf(task);
   };
 
   return (
@@ -62,6 +71,7 @@ export default function DetailsScreen() {
         </View>
       )}
 
+      {/* Buttons row (Edit, Share, PDF, Delete) */}
       <View style={styles.buttons}>
         <ActionButton
           variant="primary"
@@ -71,6 +81,25 @@ export default function DetailsScreen() {
         >
           <MaterialIcons name="edit" size={20} color="Blue" />
         </ActionButton>
+
+        <ActionButton
+          variant="primary"
+          onPress={handleShare}
+          style={styles.button}
+          testID="share-button"
+        >
+          <MaterialIcons name="share" size={20} color="white" />
+        </ActionButton>
+
+        <ActionButton
+          variant="primary"
+          onPress={handleExportPdf}
+          style={styles.button}
+          testID="export-pdf-button"
+        >
+          <MaterialIcons name="picture-as-pdf" size={20} color="white" />
+        </ActionButton>
+
         <ActionButton
           variant="danger"
           onPress={handleDelete}
@@ -90,6 +119,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 10,
     gap: 10,
+    flexWrap: "wrap", // in case it's tight on small screens
   },
   button: {
     flex: 1,
