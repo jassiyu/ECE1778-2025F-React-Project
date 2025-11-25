@@ -1,3 +1,4 @@
+// app/(tabs)/index.tsx
 import React, { useState, useRef } from "react";
 import {
   View,
@@ -9,35 +10,37 @@ import {
   Platform,
   ToastAndroid,
   Alert,
+  Pressable,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
+import { MaterialIcons } from "@expo/vector-icons";
 
-import { selectTasks, setTasks } from "../features/taskSlice";
-import type { AppDispatch } from "../store/store";
-import * as taskStorage from "../storage/taskStorage";
+import { selectTasks, setTasks } from "../../features/taskSlice";
+import type { AppDispatch } from "../../store/store";
+import * as taskStorage from "../../storage/taskStorage";
 
-import { colors } from "../constants/colors";
-import { globalStyles } from "../styles/globalStyles";
-import { textStyles } from "../styles/textStyles";
-import { inputStyles } from "../styles/inputStyles";
-import TaskItem from "../components/TaskItem";
-import PrimaryButton from "../components/PrimaryButton";
+import { colors } from "../../constants/colors";
+import { globalStyles } from "../../styles/globalStyles";
+import { textStyles } from "../../styles/textStyles";
+import { inputStyles } from "../../styles/inputStyles";
+import TaskItem from "../../components/TaskItem";
+import PrimaryButton from "../../components/PrimaryButton";
 
 import {
   requestNotificationPermission,
   scheduleDailyReminder,
-} from "../Service/notification";
+} from "../../Service/notification";
 
-import { auth } from "../Service/firebase";
+import { auth } from "../../Service/firebase";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
 
-import { getTasksForUser } from "../Service/userTasksBackend";
+import { getTasksForUser } from "../../Service/userTasksBackend";
 
 type AuthMode = "login" | "signup";
 
@@ -202,7 +205,10 @@ export default function HomeScreen() {
         dispatch(setTasks(remoteTasks));
         await taskStorage.saveTasks(remoteTasks);
       } catch (loadErr) {
-        console.warn("Failed to load tasks from Firestore after login:", loadErr);
+        console.warn(
+          "Failed to load tasks from Firestore after login:",
+          loadErr
+        );
       }
 
       setIsAuthenticated(true);
@@ -519,18 +525,6 @@ export default function HomeScreen() {
         </Text>
       )}
 
-      {/* Add new task (local, per user) */}
-      <PrimaryButton
-        onPress={() =>
-          router.push({
-            pathname: "/add-edit",
-            params: { userEmail: currentUserEmail ?? "" },
-          })
-        }
-      >
-        Add New Task
-      </PrimaryButton>
-
       <View style={styles.buttonSpacer} />
 
       <FlatList
@@ -540,17 +534,32 @@ export default function HomeScreen() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <Text style={globalStyles.emptyText}>
-            No tasks yet. Tap above to add one!
+            No tasks yet. Tap the + button to add one!
           </Text>
         }
       />
+
+      {/* 🔵 Floating Add button above the tab bar */}
+      <Pressable
+        style={styles.fab}
+        onPress={() =>
+          router.push({
+            pathname: "/add-edit",
+            params: { userEmail: currentUserEmail ?? "" },
+          })
+        }
+        accessibilityRole="button"
+        accessibilityLabel="Add new task"
+      >
+        <MaterialIcons name="add" size={28} color="#FFFFFF" />
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { paddingBottom: 20 },
-  buttonSpacer: { height: 20 },
+  list: { paddingBottom: 80 },
+  buttonSpacer: { height: 8 },
 
   // AUTH STYLES
   authTabs: {
@@ -629,5 +638,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     fontSize: 14,
     color: colors.textSecondary,
+  },
+
+  // Floating Add Button
+  fab: {
+    position: "absolute",
+    right: 24,
+    bottom: 90, // above the tab bar
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
   },
 });
