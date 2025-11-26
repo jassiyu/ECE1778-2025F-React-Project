@@ -1,4 +1,3 @@
-// app/tabs/weather.tsx
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -8,6 +7,8 @@ import {
   RefreshControl,
   Pressable,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { globalStyles } from "../../styles/globalStyles";
 import { colors } from "../../constants/colors";
 import { textStyles } from "../../styles/textStyles";
@@ -17,8 +18,8 @@ import { fetchWeather, WeatherData } from "../../Service/weatherApi";
 type CityKey = "toronto" | "newyork" | "vancouver" | "beijing";
 
 type CityInfo = {
-  label: string;     // Short name for chip
-  subtitle: string;  // Extra info text under chips
+  label: string; // Short name for chip
+  subtitle: string; // Extra descriptive text
   lat: number;
   lon: number;
 };
@@ -106,19 +107,19 @@ export default function WeatherScreen() {
 
   if (loading && !data) {
     return (
-      <View style={globalStyles.container}>
+      <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
         <Text style={textStyles.body}>Loading weather...</Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (!data) {
     return (
-      <View style={globalStyles.container}>
+      <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
         <Text style={textStyles.body}>
           {error ?? "Weather data unavailable."}
         </Text>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -129,99 +130,104 @@ export default function WeatherScreen() {
   const cityInfo = CITIES[selectedCity];
 
   return (
-    <ScrollView
-      style={globalStyles.container}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-      contentContainerStyle={styles.scrollContent}
-    >
-      {/* City selector row */}
-      <View style={styles.cityRow}>
-        {(Object.entries(CITIES) as [CityKey, CityInfo][]).map(
-          ([key, info]) => {
-            const active = key === selectedCity;
-            return (
-              <Pressable
-                key={key}
-                onPress={() => setSelectedCity(key)}
-                style={[
-                  styles.cityChip,
-                  active && styles.cityChipActive,
-                ]}
-              >
-                <Text
+    <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* City selector row */}
+        <View style={styles.cityRow}>
+          {(Object.entries(CITIES) as [CityKey, CityInfo][]).map(
+            ([key, info]) => {
+              const active = key === selectedCity;
+              return (
+                <Pressable
+                  key={key}
+                  onPress={() => setSelectedCity(key)}
                   style={[
-                    styles.cityChipText,
-                    active && styles.cityChipTextActive,
+                    styles.cityChip,
+                    active && styles.cityChipActive,
                   ]}
                 >
-                  {info.label}
-                </Text>
-              </Pressable>
-            );
-          }
-        )}
-      </View>
-      <Text style={styles.citySubtitle}>{cityInfo.subtitle}</Text>
-
-      {/* Current section */}
-      <View style={styles.currentBox}>
-        <View style={styles.currentRow}>
-          <Text style={styles.currentTemp}>
-            {Math.round(current.temperature)}°C
-          </Text>
-          <Text style={styles.currentIcon}>{icon}</Text>
+                  <Text
+                    style={[
+                      styles.cityChipText,
+                      active && styles.cityChipTextActive,
+                    ]}
+                  >
+                    {info.label}
+                  </Text>
+                </Pressable>
+              );
+            }
+          )}
         </View>
-        <Text style={styles.currentLabel}>{label}</Text>
-        <Text style={styles.currentMeta}>
-          Wind: {Math.round(current.windSpeed)} km/h
-        </Text>
-      </View>
+        <Text style={styles.citySubtitle}>{cityInfo.subtitle}</Text>
 
-      {/* Hourly preview */}
-      <Text style={styles.sectionTitle}>Next Hours</Text>
-      <View style={styles.hourlyRow}>
-        {hourlyPreview.map((h) => {
-          const hour = h.time.toLocaleTimeString("en-CA", {
-            hour: "numeric",
-          });
-          return (
-            <View key={h.time.toISOString()} style={styles.hourCard}>
-              <Text style={styles.hourText}>{hour}</Text>
-              <Text style={styles.hourTemp}>{Math.round(h.temperature)}°</Text>
-              {h.precipProb != null && (
-                <Text style={styles.hourMeta}>{h.precipProb}%</Text>
-              )}
-            </View>
-          );
-        })}
-      </View>
+        {/* Current section */}
+        <View style={styles.currentBox}>
+          <View style={styles.currentRow}>
+            <Text style={styles.currentTemp}>
+              {Math.round(current.temperature)}°C
+            </Text>
+            <Text style={styles.currentIcon}>{icon}</Text>
+          </View>
+          <Text style={styles.currentLabel}>{label}</Text>
+          <Text style={styles.currentMeta}>
+            Wind: {Math.round(current.windSpeed)} km/h
+          </Text>
+        </View>
 
-      {/* Daily forecast */}
-      <Text style={styles.sectionTitle}>7-day Forecast</Text>
-      <View style={styles.dailyRow}>
-        {daily.map((d) => {
-          const day = d.date.toLocaleDateString("en-CA", {
-            weekday: "short",
-          });
-          return (
-            <View key={d.date.toISOString()} style={styles.dayCard}>
-              <Text style={styles.dayText}>{day}</Text>
-              <Text style={styles.dayIcon}>{getWeatherIcon(d.weatherCode)}</Text>
-              <Text style={styles.dayTemp}>
-                {Math.round(d.maxTemp)}° / {Math.round(d.minTemp)}°
-              </Text>
-              {d.precipProbMax != null && (
-                <Text style={styles.dayMeta}>{d.precipProbMax}%</Text>
-              )}
-            </View>
-          );
-        })}
-      </View>
+        {/* Hourly preview */}
+        <Text style={styles.sectionTitle}>Next Hours</Text>
+        <View style={styles.hourlyRow}>
+          {hourlyPreview.map((h) => {
+            const hour = h.time.toLocaleTimeString("en-CA", {
+              hour: "numeric",
+            });
+            return (
+              <View key={h.time.toISOString()} style={styles.hourCard}>
+                <Text style={styles.hourText}>{hour}</Text>
+                <Text style={styles.hourTemp}>
+                  {Math.round(h.temperature)}°
+                </Text>
+                {h.precipProb != null && (
+                  <Text style={styles.hourMeta}>{h.precipProb}%</Text>
+                )}
+              </View>
+            );
+          })}
+        </View>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
-    </ScrollView>
+        {/* Daily forecast */}
+        <Text style={styles.sectionTitle}>7-day Forecast</Text>
+        <View style={styles.dailyRow}>
+          {daily.map((d) => {
+            const day = d.date.toLocaleDateString("en-CA", {
+              weekday: "short",
+            });
+            return (
+              <View key={d.date.toISOString()} style={styles.dayCard}>
+                <Text style={styles.dayText}>{day}</Text>
+                <Text style={styles.dayIcon}>
+                  {getWeatherIcon(d.weatherCode)}
+                </Text>
+                <Text style={styles.dayTemp}>
+                  {Math.round(d.maxTemp)}° / {Math.round(d.minTemp)}°
+                </Text>
+                {d.precipProbMax != null && (
+                  <Text style={styles.dayMeta}>{d.precipProbMax}%</Text>
+                )}
+              </View>
+            );
+          })}
+        </View>
+
+        {error && <Text style={styles.errorText}>{error}</Text>}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 

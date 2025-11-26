@@ -21,6 +21,7 @@ export default function RootLayout() {
           headerStyle: { backgroundColor: colors.primary },
           headerTintColor: colors.white,
           headerTitleAlign: "center",
+          headerBackTitle: "Back",
         }}
       >
         {/* Tabs group (Main + Weather) */}

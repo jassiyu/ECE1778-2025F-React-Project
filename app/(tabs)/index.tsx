@@ -12,6 +12,7 @@ import {
   Alert,
   Pressable,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useSelector, useDispatch } from "react-redux";
@@ -378,7 +379,7 @@ export default function HomeScreen() {
   // --- AUTH SCREEN ---
   if (!isAuthenticated) {
     return (
-      <View style={globalStyles.container}>
+      <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
         <Text style={textStyles.h1}>Welcome</Text>
 
         {/* Login / Sign Up Tabs */}
@@ -505,13 +506,13 @@ export default function HomeScreen() {
             </>
           )}
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
   // --- LOGGED IN HOME SCREEN ---
   return (
-    <View style={globalStyles.container}>
+    <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
       <View style={styles.headerRow}>
         <Text style={textStyles.h2}>Task Manager</Text>
         <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
@@ -553,7 +554,7 @@ export default function HomeScreen() {
       >
         <MaterialIcons name="add" size={28} color="#FFFFFF" />
       </Pressable>
-    </View>
+    </SafeAreaView>
   );
 }
 
