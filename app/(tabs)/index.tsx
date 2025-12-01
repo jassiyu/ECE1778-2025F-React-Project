@@ -29,6 +29,7 @@ import { inputStyles } from "../../styles/inputStyles";
 import TaskItem from "../../components/TaskItem";
 import PrimaryButton from "../../components/PrimaryButton";
 import StatsOverview from "../../components/StatsOverview";
+import TaskFilters from "../../components/TaskFilters";
 
 import {
   requestNotificationPermission,
@@ -68,6 +69,11 @@ export default function HomeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"all" | "today" | "upcoming">("all");
+  const [sortBy, setSortBy] = useState<"none" | "due" | "priority">("none");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [showCompleted, setShowCompleted] = useState(true);
+  const safeDate = (value?: string) => value ? new Date(value) : null;
 
   const emailInputRef = useRef<TextInput | null>(null);
 
@@ -169,7 +175,7 @@ export default function HomeScreen() {
     }
   };
 
-  // 🔹 Firebase LOGIN (Login tab)
+  // Firebase LOGIN (Login tab)
   const handleFirebaseLogin = async () => {
     setError(null);
 
@@ -238,7 +244,7 @@ export default function HomeScreen() {
     }
   };
 
-  // 🔹 Firebase SIGN UP (Sign Up tab)
+  // Firebase SIGN UP (Sign Up tab)
   const handleFirebaseSignup = async () => {
     setError(null);
 
@@ -511,6 +517,49 @@ export default function HomeScreen() {
     );
   }
 
+  // --- Apply Filters ---
+  let displayTasks = [...tasks];
+
+  // Filter: all / today / upcoming
+  if (filter === "today") {
+    const today = new Date().toDateString();
+    displayTasks = displayTasks.filter((t) => {
+      const d = safeDate(t.dueDate);
+      return d ? d.toDateString() === today : false;
+    });
+  } else if (filter === "upcoming") {
+    const now = new Date();
+    displayTasks = displayTasks.filter((t) => {
+      const d = safeDate(t.dueDate);
+      return d ? d > now : false;
+    });
+  }
+
+  // Filter: hide completed?
+  if (!showCompleted) {
+    displayTasks = displayTasks.filter((t) => !t.completed);
+  }
+
+  // --- Apply Sort ---
+  if (sortBy === "due") {
+    displayTasks.sort((a, b) => {
+      const da = safeDate(a.dueDate)?.getTime() ?? 0; 
+      const db = safeDate(b.dueDate)?.getTime() ?? 0;
+
+      return sortOrder === "asc" ? da - db : db - da;
+    });
+  }
+
+  if (sortBy === "priority") {
+    const weight = { high: 3, medium: 2, low: 1 };
+
+    displayTasks.sort((a, b) =>
+      sortOrder === "asc"
+        ? weight[a.priority] - weight[b.priority]
+        : weight[b.priority] - weight[a.priority]
+    );
+  }
+
   // --- LOGGED IN HOME SCREEN ---
   return (
     <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
@@ -531,8 +580,19 @@ export default function HomeScreen() {
 
       <StatsOverview tasks={tasks} />
 
+      <TaskFilters
+        filter={filter}
+        onChangeFilter={setFilter}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        sortOrder={sortOrder}
+        setSortOrder={setSortOrder}
+        showCompleted={showCompleted}
+        onToggleCompleted={() => setShowCompleted((prev) => !prev)}
+      />
+
       <FlatList
-        data={tasks}
+        data={displayTasks}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <TaskItem task={item} />}
         contentContainerStyle={styles.list}
@@ -543,7 +603,6 @@ export default function HomeScreen() {
         }
       />
 
-      {/* 🔵 Floating Add button above the tab bar */}
       <Pressable
         style={styles.fab}
         onPress={() =>
