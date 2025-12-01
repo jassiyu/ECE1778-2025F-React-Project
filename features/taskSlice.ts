@@ -59,10 +59,19 @@ const tasksSlice = createSlice({
       const id = action.payload;
       state.tasks = state.tasks.filter((t) => t.id !== id);
     },
+
+    // Toggle the completed status of a task by id
+    toggleComplete(state, action: PayloadAction<string>) {
+      const id = action.payload;
+      const task = state.tasks.find((t) => t.id === id);
+      if (task) {
+        task.completed = !task.completed;
+      }
+    },
   },
 });
 
-export const { setTasks, addTask, updateTask, deleteTask } = tasksSlice.actions;
+export const { setTasks, addTask, updateTask, deleteTask, toggleComplete } = tasksSlice.actions;
 
 // Selector: get all tasks
 export const selectTasks = (state: RootState) => state.tasks.tasks;

@@ -17,12 +17,12 @@ export const colors = {
   shadow: "rgba(0,0,0,0.08)",
 
   // Accent / Buttons
-  primary: "#3A7AFE",
-  primaryPressed: "#2D63CC",
+  primary: "#4D6EF2",
+  primaryPressed: "#3C5CD4",
 
   // Danger
-  danger: "#FF6B6B",
-  dangerPressed: "#D95353",
+  danger: "#FF5E57",
+  dangerPressed: "#D9433E",
 
   // Status Colors
   todo: "#FF6B6B",

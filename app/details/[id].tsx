@@ -8,8 +8,8 @@ import { globalStyles } from "../../styles/globalStyles";
 import TaskCard from "../../components/TaskCard";
 import ActionButton from "../../components/ActionButton";
 import { MaterialIcons } from "@expo/vector-icons";
-import { shareTask } from "../../Service/shareTask";      // ✅ from previous step
-import { exportTaskToPdf } from "../../Service/exportTaskPdf"; // ✅ NEW
+import { shareTask } from "../../Service/shareTask";  
+import { exportTaskToPdf } from "../../Service/exportTaskPdf";
 
 export default function DetailsScreen() {
   const router = useRouter();

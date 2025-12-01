@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { colors } from "../constants/colors";
 import {
   Pressable,
   Image,
@@ -109,7 +110,7 @@ export default function CameraButton({ onCapture }: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: "#007AFF",
+    backgroundColor: colors.primary,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 12,

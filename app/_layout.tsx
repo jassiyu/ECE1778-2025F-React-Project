@@ -18,9 +18,6 @@ export default function RootLayout() {
     <Provider store={store}>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.primary },
-          headerTintColor: colors.white,
-          headerTitleAlign: "center",
           headerBackTitle: "Back",
         }}
       >
@@ -29,7 +26,7 @@ export default function RootLayout() {
 
         {/* Existing stack screens */}
         <Stack.Screen name="add-edit" options={{ title: "" }} />
-        <Stack.Screen name="details/[id]" options={{ title: "Task Details" }} />
+        <Stack.Screen name="details/[id]" options={{ title: "" }} />
       </Stack>
     </Provider>
   );

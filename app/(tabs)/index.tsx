@@ -28,6 +28,7 @@ import { textStyles } from "../../styles/textStyles";
 import { inputStyles } from "../../styles/inputStyles";
 import TaskItem from "../../components/TaskItem";
 import PrimaryButton from "../../components/PrimaryButton";
+import StatsOverview from "../../components/StatsOverview";
 
 import {
   requestNotificationPermission,
@@ -527,6 +528,8 @@ export default function HomeScreen() {
       )}
 
       <View style={styles.buttonSpacer} />
+
+      <StatsOverview tasks={tasks} />
 
       <FlatList
         data={tasks}
