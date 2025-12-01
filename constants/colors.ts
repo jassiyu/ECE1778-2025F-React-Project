@@ -24,8 +24,15 @@ export const colors = {
   danger: "#FF6B6B",
   dangerPressed: "#D95353",
 
-  // Status Colors (optional)
+  // Status Colors
   todo: "#FF6B6B",
   progress: "#FFD93D",
   done: "#6BCB77",
+
+  statusCompletedBg: "#E8F6EC", 
+  statusOngoingBg: "#F2F5FF",
+
+  priorityHighBg: "#FDECEE",
+  priorityMediumBg: "#FFF5E1",
+  priorityLowBg: "#EBF8F2",
 };
