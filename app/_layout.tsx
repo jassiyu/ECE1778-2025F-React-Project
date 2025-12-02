@@ -1,33 +1,39 @@
 // app/_layout.tsx
-import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { Provider } from "react-redux";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { store } from "../store/store";
+
+import { useEffect } from "react";
 import { setTasks } from "../features/taskSlice";
 import { loadTasks } from "../storage/taskStorage";
-import { colors } from "../constants/colors";
 
 export default function RootLayout() {
+  // Load tasks on app start
   useEffect(() => {
-    loadTasks().then((a) => {
-      store.dispatch(setTasks(a));
+    loadTasks().then((savedTasks) => {
+      store.dispatch(setTasks(savedTasks));
     });
   }, []);
 
   return (
-    <Provider store={store}>
-      <Stack
-        screenOptions={{
-          headerBackTitle: "Back",
-        }}
-      >
-        {/* Tabs group (Main + Weather) */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Provider store={store}>
+        <SafeAreaProvider>
+          <Stack screenOptions={{ headerBackTitle: "Back" }}>
+            {/* AUTH screens */}
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
 
-        {/* Existing stack screens */}
-        <Stack.Screen name="add-edit" options={{ title: "" }} />
-        <Stack.Screen name="details/[id]" options={{ title: "" }} />
-      </Stack>
-    </Provider>
+            {/* MAIN TAB AREA */}
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
+            {/* TASK PAGES */}
+            <Stack.Screen name="add-edit" options={{ title: "Add Task" }} />
+            <Stack.Screen name="details/[id]" options={{ title: "" }} />
+          </Stack>
+        </SafeAreaProvider>
+      </Provider>
+    </GestureHandlerRootView>
   );
 }
