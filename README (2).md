@@ -105,97 +105,82 @@ Tasks are divided into **Design**, **Frontend**, **Backend / Integration**, **Te
 ---
 
 # **User Guide**
-## **Login Screen Overview**
+## **Login Screen**
 
-The **Login Screen** serves as the user's entry point into the Collaborative Task Manager. 
+login page screenshot here
 
-#### **1. Login / Sign Up Toggle**
-At the top of the screen, users can switch between:
-- **Login** 
-- **Sign Up**
+When the app launches, users are presented with the **Login** interface.
 
+### **Local Login (Offline Mode)**
 
-#### **2. Email and Password Inputs**
-The screen contains two text input fields:
-- **Email** — accepts the user’s email address  
-- **Password** — secure input field that masks typed characters
+- Users enter their **email** and **password**, then tap **“Login (Local)”**.
+- This login mode works entirely offline and does **not** require an internet connection.
+- **Important:**  
+  Tasks created or edited under **Local Login are stored only on the device**.  
+  They are **not synchronized across devices** and will not appear on another phone or after reinstalling the app.
 
-
-#### **3. Login (Local) Button**
-A prominent blue button labeled **“Login (Local)”** allows the user to authenticate using locally stored credentials.  
-This mode works **offline** and is useful for quick access without cloud dependencies.
-
-#### **4. Clear Local Data**
-The red **“Clear All Saved Accounts & Tasks”** link allows users to remove:
-- locally stored accounts  
-- all task data stored in AsyncStorage  
+This mode is ideal for personal use, testing, or environments without network connectivity.
 
 
-#### **5. Firebase Login**
-At the bottom of the screen, the **“Login with Firebase”** button offers cloud-backed authentication.  
-This option is used when the user wants cloud synchronization or multi-device access.
+### **Firebase Login (Cloud Mode)**
 
-#### **6. Bottom Tab Navigation**
-Even on the login screen, the bottom tab bar is visible, featuring:
-- **Main** — returns to the authentication interface  
-- **Weather** — demonstrates the external API feature  
+- Users can tap **“Login with Firebase”** to authenticate through a cloud-backed account.
+- User credentials and tasks are stored securely on Firebase.
+- **Important:**  
+  Tasks created under Firebase login are **synchronized across devices**.  
+  Users can access the same task list on any device where they log in with their Firebase account.
 
----
+This mode enables multi-device collaboration and cross-platform consistency.
 
+## **Sign Up Screen**
 
+signup page screenshot here
 
-## **Sign Up Screen Overview**
+Users without an account can switch to the **Sign Up** tab.
 
-The **Sign Up Screen** provides new users with a secure and guided way to create an account before accessing the main task management features. 
+**How to Sign Up:**
+1. Enter a properly formatted **email** (checked by email validator).
+2. Enter a **password**.
+3. Re-enter the same password in **Confirm Password** (passwords must match).
+4. Tap **“Sign Up”** to create the new account.
+5. Upon success, the app automatically goes to the login page.
 
-#### **1. Login / Sign Up Toggle**
-At the top, users can switch between:
-- **Login** 
-- **Sign Up** 
+Both screens include an option to **Clear All Saved Accounts & Tasks** for resetting local data.
 
----
+## **Main Screen**
+After logging in, the **My Tasks** screen displays all tasks associated with your account, as well as a button called **Add New Task**.
+Each task card shows:
+   - Title  
+   - Due date  
+   - Status  
+   - Priority  
+Tap any task to view or edit details.
 
-#### **2. Email Input (With Format Validation)**
-The **Email** field allows users to enter their email address.  
-The application performs **format checking**, ensuring that the email includes:
-- an “@” symbol, and  
-- a proper domain structure.
+Tap **Add New Task** on the main screen.
+Enter:
+   - Title  
+   - Description (optional)  
+   - Priority (low, medium, high)  
+   - Due date
+   - Reminder
+   - (Optional) Tap **Take Photo** to attach an image to the task.
 
----
+Tap **Save Task** to add it to your list.
 
-#### **3. Password Input**
-The **Password** field lets users set a secure password.  
-Typed characters are masked to protect the user's privacy.
+Tap the **Logout** button in the top-right corner of the My Tasks screen.
+   - The app returns to the Login/Sign Up interface.
 
----
+## **Task Detail Screen**
 
-#### **4. Confirm Password Input (Must Match Password)**
-The **Confirm Password** field requires users to re-enter their password. When users submit the form, yhe app checks whether both password fields **match exactly**.  
-
----
-
-#### **5. Sign Up Button**
-A large blue **“Sign Up”** button completes account creation.  
-The button only becomes active when:
-- the email format is valid,  
-- both password fields are filled, and  
-- the two passwords match.
-
-Upon pressing the button:
-- The app creates a new user (locally or via Firebase, depending on the mode).  
-- Credentials are securely stored (AsyncStorage or Firebase Auth).  
-- Navigation transitions to the logged-in portion of the app.
-
----
-
-#### **6. Clear Local Data Option**
-The red **“Clear All Saved Accounts & Tasks”** link allows users to remove:
-- locally stored accounts  
-- all task data stored in AsyncStorage  
+Tap **Edit** on the task card.
+  - Update the task fields.
+  - Tap **Save** to apply changes.
 
 
----
+Tap **Delete** on the task card.
+  - Confirm deletion.
 
+Changes are persisted locally or to Firebase depending on the login mode.
 
 
 
