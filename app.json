@@ -14,7 +14,8 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.collaborativetaskmanager"
+      "bundleIdentifier": "com.anonymous.collaborativetaskmanager",
+      "useFrameworks": "static"
     },
     "android": {
       "adaptiveIcon": {
@@ -40,6 +41,12 @@
     "scheme": "collaborative-task-manager",
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "956046d1-1877-4a84-9797-2b8fd43c4b49"
+      }
     }
   }
 }
