@@ -14,8 +14,12 @@ ECE1778H Creative Applications for Mobile Devices 2025 Fall Project
 ## Background
 In recent years, the need for efficient and convenient mobile collaboration tools has grown rapidly, driven by the increasing number of student projects, small startups, and community teams. Effective coordination in these environments relies on transparent task distribution, progress visibility, and timely reminders. However, there remains a notable gap in existing mobile solutions: most task management apps are either designed for individual productivity or for large enterprise workflows, leaving small teams and informal groups without a simple, privacy-friendly, and device-integrated tool for real-time collaborative task management. For example, Google Tasks provides easy-to-use interfaces for individual scheduling but lacks shared task context, integrated reminders, or support for attaching media such as photos. Similarly, Microsoft To Do, while polished and widely adopted, also presents key limitations. It is tightly bound to the Microsoft 365 ecosystem and requires account authentication for even basic collaboration. This dependence on a single cloud platform reduces accessibility for informal teams or individual users seeking a lightweight, standalone tool.
 
-## Problem Statement
+## Problem Statement and its Significance
 To bridge this gap, our project, Collaborative Task Manager, proposes a cross-platform (Android and IOS) mobile app that allows users to create, share, and manage team tasks efficiently, combining local persistence, device integration, and optional cloud collaboration within a simple and accessible interface.
+
+By developing our own Collaborative Task Manager, we aimed to design an app that directly addresses the real workflow challenges we face as students and developers, while simultaneously producing a technically rich mobile application that leverages modern frameworks, native APIs, and backend integration.
+
+This project not only solves a meaningful real-world problem but also provides our team with an opportunity to apply and extend our skills learned in this course.
 
 ## Why the Project Is Worth Pursuing
 From a business perspective, the Collaborative Task Manager goes beyond filling a functional gap, which focuses on market accessibility and product scalability. By emphasizing ease of use, native device features, and broad platform support, it targets an underserved segment between personal and enterprise-level tools. Its lightweight structure and low entry barrier make it suitable for widespread adoption among students, freelancers, and small teams, offering potential for commercial development or integration into larger productivity ecosystems.
@@ -100,7 +104,106 @@ Tasks are divided into **Design**, **Frontend**, **Backend / Integration**, **Te
 
 ---
 
-## **Team Responsibilities**
+# **User Guide**
+## **Login Screen Overview**
+
+The **Login Screen** serves as the user's entry point into the Collaborative Task Manager. 
+
+#### **1. Login / Sign Up Toggle**
+At the top of the screen, users can switch between:
+- **Login** 
+- **Sign Up**
+
+
+#### **2. Email and Password Inputs**
+The screen contains two text input fields:
+- **Email** — accepts the user’s email address  
+- **Password** — secure input field that masks typed characters
+
+
+#### **3. Login (Local) Button**
+A prominent blue button labeled **“Login (Local)”** allows the user to authenticate using locally stored credentials.  
+This mode works **offline** and is useful for quick access without cloud dependencies.
+
+#### **4. Clear Local Data**
+The red **“Clear All Saved Accounts & Tasks”** link allows users to remove:
+- locally stored accounts  
+- all task data stored in AsyncStorage  
+
+
+#### **5. Firebase Login**
+At the bottom of the screen, the **“Login with Firebase”** button offers cloud-backed authentication.  
+This option is used when the user wants cloud synchronization or multi-device access.
+
+#### **6. Bottom Tab Navigation**
+Even on the login screen, the bottom tab bar is visible, featuring:
+- **Main** — returns to the authentication interface  
+- **Weather** — demonstrates the external API feature  
+
+---
+
+
+
+## **Sign Up Screen Overview**
+
+The **Sign Up Screen** provides new users with a secure and guided way to create an account before accessing the main task management features. 
+
+#### **1. Login / Sign Up Toggle**
+At the top, users can switch between:
+- **Login** 
+- **Sign Up** 
+
+---
+
+#### **2. Email Input (With Format Validation)**
+The **Email** field allows users to enter their email address.  
+The application performs **format checking**, ensuring that the email includes:
+- an “@” symbol, and  
+- a proper domain structure.
+
+---
+
+#### **3. Password Input**
+The **Password** field lets users set a secure password.  
+Typed characters are masked to protect the user's privacy.
+
+---
+
+#### **4. Confirm Password Input (Must Match Password)**
+The **Confirm Password** field requires users to re-enter their password. When users submit the form, yhe app checks whether both password fields **match exactly**.  
+
+---
+
+#### **5. Sign Up Button**
+A large blue **“Sign Up”** button completes account creation.  
+The button only becomes active when:
+- the email format is valid,  
+- both password fields are filled, and  
+- the two passwords match.
+
+Upon pressing the button:
+- The app creates a new user (locally or via Firebase, depending on the mode).  
+- Credentials are securely stored (AsyncStorage or Firebase Auth).  
+- Navigation transitions to the logged-in portion of the app.
+
+---
+
+#### **6. Clear Local Data Option**
+The red **“Clear All Saved Accounts & Tasks”** link allows users to remove:
+- locally stored accounts  
+- all task data stored in AsyncStorage  
+
+
+---
+
+
+
+
+
+## **Individual Contributions**
+**Note on Git Commit History:**  
+Due to a technical issue encountered during development, two team members, Yuye(Allen) Huang and Boyan(Anna) Liang, were unable to properly authenticate Git commits using their individual GitHub accounts. As a temporary workaround, both members contributed code through the same shared Git identity on the main branch. Although the commit history does not fully reflect individual authorship, we documented all contributions internally to ensure accurate representation of each member’s work. The shared commit history therefore reflects collaborative development activity rather than the work of a single contributor.
+
 
 | **Category** | **Task Description** | **Anna** | **Jasmine** | **Allen** |
 |---------------|----------------------|-----------|--------------|-----------|
