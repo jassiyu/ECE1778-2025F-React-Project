@@ -194,7 +194,7 @@ Users will be able to share their completed tasks or motivational updates via th
 # **User Guide**
 ## **Login Screen**
 
-login page screenshot here
+<img src="UserGuideScreenshot/Login.png" width="500" />
 
 When the app launches, users are presented with the **Login** interface.
 
@@ -221,7 +221,7 @@ This mode enables multi-device collaboration and cross-platform consistency.
 
 ## **Sign Up Screen**
 
-signup page screenshot here
+<img src="UserGuideScreenshot/Signup.png" width="500" />
 
 Users without an account can switch to the **Sign Up** tab.
 
@@ -235,6 +235,9 @@ Users without an account can switch to the **Sign Up** tab.
 Both screens include an option to **Clear All Saved Accounts & Tasks** for resetting local data.
 
 ## **Main Screen**
+
+<img src="UserGuideScreenshot/Main.png" width="500" />
+
 After logging in, users arrive on the Main screen, where they can see and manage all tasks.
 
 Key elements include:
@@ -256,6 +259,8 @@ Tasks are displayed with:
 
 Tapping any task opens its detailed view.
 
+<img src="UserGuideScreenshot/Add.png" width="500" />
+
 Users can quickly create tasks using the floating **+** button.
 Enter:
    - Title  
@@ -271,6 +276,8 @@ Tap the **Logout** button in the top-right corner of the My Tasks screen.
    - The app returns to the Login/Sign Up interface.
 
 ## **Task Detail Screen**
+
+<img src="UserGuideScreenshot/Details.png" width="500" />
 
 The **Task Details** screen provides a complete view of an individual task, including its status, priority, due date, description, and any attached photos. From this page, users can edit the task, share it, export it as a PDF, or delete it. This screen is designed to present all critical information in one place while offering convenient management actions.
 
@@ -296,6 +303,8 @@ Photos are saved based on the login mode:
 
 
 ### **2. Editing the Task**
+
+<img src="UserGuideScreenshot/Edit.png" width="500" />
 
 At the bottom of the screen, the **blue pencil icon** allows users to modify the task.
 
@@ -346,6 +355,8 @@ Users must confirm deletion, and once deleted:
 
 
 ## **Weather Screen**
+
+<img src="UserGuideScreenshot/Weather.png" width="500" />
 
 The **Weather** screen provides real-time and forecasted weather information to help users plan their tasks more effectively. This feature integrates a third-party weather API and presents the data in a clean, easy-to-navigate format. Users can switch between cities, check hourly conditions, and review a full 7-day outlook.
 
