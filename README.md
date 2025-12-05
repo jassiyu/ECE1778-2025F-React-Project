@@ -160,34 +160,112 @@ The following feature set outlines how the project’s objectives will be achiev
 ## Core Features
 
 ### 1. Navigation Structure
-The app will implement navigation using [React Navigation](https://reactnavigation.org/), combining a Stack and Tab Navigator to connect screens such as Home, Add Task, and Task Details. This ensures a smooth and intuitive user experience while demonstrating structured multi-screen navigation in React Native.
+The application provides a clear and intuitive navigation flow connecting the Home screen, Add Task screen, Task Details screen, Login/Signup pages, and the Weather dashboard. Users can move smoothly between these screens, enabling efficient access to all task-related functions.
+
+**How this fulfills course requirements:**  
+- Satisfies the requirement for a multi-screen application.  
+- Demonstrates structured navigation with dynamic, parameterized screen transitions.  
+
+**How this supports project objectives:**  
+- Enables a responsive and user-friendly interface.  
+- Ensures seamless task management across platforms through consistent navigation patterns.
+
 
 ### 2. State Management and Persistence
-Global task data will be managed with the [React Context API](https://react.dev/reference/react/useContext) and stored locally using AsyncStorage. The Context API maintains reactive in-memory state across screens, while AsyncStorage ensures that data persists between sessions, allowing users to keep their tasks after closing or restarting the app. This hybrid setup enables offline access and a responsive user experience without requiring a constant network connection.
+Users’ tasks, login states, and preferences are preserved even after restarting the application. The system ensures a stable and reliable experience, allowing both offline usage and data continuity.
+
+**How this fulfills course requirements:**  
+- Meets the requirement for persistent local storage across app sessions.  
+- Implements scalable global state management suitable for a medium-complexity mobile application.
+
+**How this supports project objectives:**  
+- Ensures uninterrupted task access, even without an internet connection.  
+- Supports privacy-conscious workflows by allowing local-only usage when desired.
 
 ### 3. Notification Setup
-To enhance user engagement, the app will integrate [Expo Notifications](https://docs.expo.dev/versions/latest/sdk/notifications/) for scheduling local reminders when tasks are due soon. This demonstrates the use of a core Expo API and adds meaningful mobile functionality without requiring a backend notification service.
+The application sends reminder notifications for upcoming tasks. When a due date approaches, users receive an alert that helps them stay organized and aware of their responsibilities.
+
+**How this fulfills course requirements:**  
+- Satisfies the mandatory use of Expo Notifications.  
+- Demonstrates proper scheduling and handling of local reminders.
+
+**How this supports project objectives:**  
+- Enhances accountability through timely reminders.  
+- Helps users manage deadlines and maintain productive task habits.
+
 
 ### 4. Backend Integration
-A mock REST API created with [JSON Server](https://github.com/typicode/json-server) will simulate backend functionality by providing task categories and sample data in JSON format. This setup allows the app to demonstrate fundamental backend communication and asynchronous data handling in a controlled environment. It serves as the foundation for the advanced integration of live third-party APIs introduced in later development stages.
+The application integrates with backend services to enrich the user experience. This includes cloud-based authentication for multi-device access and a live weather API that provides real-time contextual information to support planning.
+
+**How this fulfills course requirements:**  
+- Meets the requirement for backend integration through both authentication and external REST API consumption.  
+- Demonstrates dynamic data fetching, handling asynchronous responses, and updating the UI accordingly.  
+
+**How this supports project objectives:**  
+- Provides scalable and secure data handling for team or multi-device usage.  
+- Supplies contextual external information (e.g., weather forecasting) to support real-world task planning.
+
 
 ### 5. Deployment Plan
-The application will be built and deployed using [Expo EAS Build](https://docs.expo.dev/eas/), targeting both Android and iOS. This tool simplifies the packaging and distribution process, ensuring the project meets deployment requirements efficiently within the course timeline.
+The application is packaged and deployed as a testable build, ensuring that all features—from navigation to notifications—operate correctly on real devices. This deployment process verifies that the app behaves consistently in a production-like environment.
+
+**How this fulfills course requirements:**  
+- Satisfies the requirement to deliver a deployable build using Expo EAS.  
+- Provides an installable APK suitable for evaluation and user testing.
+
+**How this supports project objectives:**  
+- Ensures broad accessibility on mobile devices.  
+- Allows the project to be demonstrated, tested, and used as a fully functional task management tool.
+
+
 
 ## Advanced Features
 
 ### 1. Photo Attachment via Expo Camera
-The app will allow users to attach photos to their tasks by capturing images directly using the device camera. This will be implemented with the [Expo Camera API](https://docs.expo.dev/versions/latest/sdk/camera), which provides camera preview, permission handling, and photo capture functionalities within React Native. Once a photo is taken, its URI will be stored in the app’s state and displayed in the task details screen using the built-in `<Image>` component. This feature enhances interactivity and demonstrates integration with native device capabilities.
+Users can attach photos to their tasks by capturing images directly with their device’s camera. This allows tasks to include visual context—such as receipts, documents, or notes—which enhances clarity and supports richer task descriptions.
+
+**How this fulfills course requirements:**  
+- Meets the advanced feature requirement of integrating a mobile device capability (camera).  
+- Demonstrates correct permission handling and interaction with native hardware.
+
+**How this supports project objectives:**  
+- Makes task tracking more interactive and context-rich.  
+- Helps users better document responsibilities with real-world visual information.
+
 
 ### 2. Integration with External Services (Dynamic APIs)
-To enrich the app’s content and demonstrate external API integration, the project will connect to third-party APIs such as weather, calendar, or news APIs. For instance, weather data can be fetched and displayed to help users plan tasks around weather conditions. This will be implemented using the JavaScript `fetch()` method or [Axios](https://axios-http.com/docs/intro), handling both asynchronous calls and error management. This integration fulfills the course requirement of dynamic data retrieval from an external REST API, showcasing backend communication and UI reactivity.
+The application retrieves and displays real-time weather information to help users plan their tasks more effectively. By integrating a live external API, the app presents current conditions, hourly forecasts, and weekly trends, offering meaningful context for scheduling and decision-making.
+
+**How this fulfills course requirements:**  
+- Satisfies the requirement to fetch and render live data from an external REST API.  
+- Demonstrates dynamic UI updates based on asynchronous data.
+
+**How this supports project objectives:**  
+- Provides environmental context that enhances planning and organization.  
+- Reflects scalable backend interaction through reliable data retrieval.
 
 ### 3. User Authentication
-The app will incorporate user authentication to support secure and personalized user experiences. Using [Firebase Authentication](https://firebase.google.com/docs) or [Supabase Auth](https://supabase.com/docs/guides), users can register and log in with email and password credentials. Auth tokens will be securely stored locally with AsyncStorage to persist sessions. This feature highlights the implementation of external backend services and secure user management.
+The app supports secure user login and account creation, enabling personalized task lists and optional cloud synchronization across devices. Users can choose between a local-only mode or authenticated cloud-based access depending on their privacy and collaboration needs.
+
+**How this fulfills course requirements:**  
+- Completes the advanced feature requirement for implementing user authentication.  
+- Demonstrates proper handling of secure user sessions and backend interaction.
+
+**How this supports project objectives:**  
+- Enables multi-device continuity and collaboration for teams.  
+- Supports privacy-conscious design by allowing local-only usage if preferred.
+
 
 ### 4. Social Sharing
-Users will be able to share their completed tasks or motivational updates via the native sharing interface. This will leverage the [React Native Share API](https://supabase.com/docs/guides), enabling quick content sharing across apps such as Messages, Email, or social media platforms. Integrating this feature demonstrates proficiency in using native APIs to enhance user engagement and community interaction, providing users with a sense of accomplishment and connectivity.
+Users are able to share individual tasks, summaries, or motivational messages through their device’s built-in sharing options. This extends task management beyond the app, allowing users to communicate progress or request collaboration through external apps such as messaging or email.
 
+**How this fulfills course requirements:**  
+- Demonstrates integration with native mobile sharing capabilities.  
+- Provides functionality beyond the core requirements, enriching user engagement.
+
+**How this supports project objectives:**  
+- Promotes communication and collaboration among team members.  
+- Enhances user satisfaction by enabling the sharing of achievements and updates.
 
 ---
 
