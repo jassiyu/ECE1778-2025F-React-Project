@@ -1,13 +1,15 @@
 # ECE1778-2025F-Collaborative-Task-Manager
 ECE1778H Creative Applications for Mobile Devices 2025 Fall Project
 
-## Team Members
+## Team Information
 - **Team Member**: Yuye(Allen) Huang \
   **Student Number**: 1006663905
 - **Team Member**: Siyu(Jasmine) Shao \
   **Student Number**: 1007147204
 - **Team Member**: Boyan(Anna) Liang \
   **Student Number**: 1007030650
+
+---
 
 # Motivation
 
@@ -21,13 +23,9 @@ By developing our own Collaborative Task Manager, we aimed to design an app that
 
 This project not only solves a meaningful real-world problem but also provides our team with an opportunity to apply and extend our skills learned in this course.
 
-## Why the Project Is Worth Pursuing
-From a business perspective, the Collaborative Task Manager goes beyond filling a functional gap, which focuses on market accessibility and product scalability. By emphasizing ease of use, native device features, and broad platform support, it targets an underserved segment between personal and enterprise-level tools. Its lightweight structure and low entry barrier make it suitable for widespread adoption among students, freelancers, and small teams, offering potential for commercial development or integration into larger productivity ecosystems.
+---
 
-## Target User
-The Collaborative Task Manager is designed for small groups and individuals who need an organized, mobile-friendly way to manage tasks and coordinate responsibilities. Its primary users include student project teams, small startups, and community organizers who want to share task updates, assign priorities, and receive reminders without relying on complex enterprise platforms. The app also serves individual users who prefer a simple, cross-platform tool for personal productivity, offering features such as due-date scheduling, photo or note attachments, and offline data access.
-
-# Objective
+# Objectives
 The primary objective of the Collaborative Task Manager project is to design and develop a cross-platform mobile application that enables small teams and individual users to manage, share, and track tasks efficiently within a simple, intuitive, and privacy-conscious environment. Specifically, the project seeks to:
 
 - Develop a responsive and user-friendly mobile interface that supports seamless navigation and consistent task management across Android and iOS platforms.
@@ -42,7 +40,11 @@ The primary objective of the Collaborative Task Manager project is to design and
 
 - Support collaboration and engagement through features like task sharing, user authentication, and optional cloud connectivity, ensuring usability for both teams and individual users.
 
-# Key Features
+---
+
+# Techincal Stack
+
+# Features
 
 The following feature set outlines how the project’s objectives will be achieved through the effective use of core React Native and Expo technologies. The features are divided into core and advanced components to reflect a structured, incremental development approach.
 
@@ -84,23 +86,6 @@ The inclusion of advanced features, photo attachments through Expo Camera, integ
 
 By leveraging reliable and well-documented technologies such as React Native, Expo and Firebase/Supabase Authentication, the team ensures stability and scalability in both frontend and backend components. The scope remains well-balanced, ambitious enough to showcase technical proficiency with advanced APIs and mobile frameworks, yet achievable within the course duration.
 
-# **Tentative Plan**
-
-Our team will collaborate following a structured and time-bound development schedule to ensure smooth progress, comprehensive feature coverage, and timely completion.  
-
-Tasks are divided into **Design**, **Frontend**, **Backend / Integration**, **Testing and Integration**, and **Deployment and Presentation**, aligning with course deliverables and ensuring balanced workload distribution across members.
-
----
-
-## **Task Details**
-
-| **Category** | **Description** |
-|---------------|----------------|
-| **Design** | 1. Define app architecture, navigation flow, and screen wireframes (Home, Add Task, Task Details, Profile).<br>2. Specify TypeScript types for components, navigation props, and data models.<br>3. Design global Context API structure for task and authentication states.<br>4. Plan integration of local persistence using AsyncStorage.<br>5. Determine API endpoints for mock REST API and third-party services (e.g., weather/news API).<br>6. Design Firebase/Supabase Authentication structure for future user login integration.<br>7. Set up development environment and Git repository with Expo and TypeScript. |
-| **Frontend** | 1. Develop core UI components using React Native and Expo.<br>2. Implement Stack and Tab Navigation with TypeScript typing for screen transitions.<br>3. Build screens:<br> a. Home screen with FlatList displaying tasks.<br> b. Add/Edit Task screen with form validation and due date picker.<br> c. Task Details screen showing task info, image (if attached), and share button.<br>4. Integrate Expo Camera for photo attachment.<br>5. Connect frontend with mock REST API for fetching categories and dynamic data. |
-| **Backend / Integration** | 1. Create and configure a mock REST API using JSON Server for development testing.<br>2. Implement API requests using `fetch` or Axios with async/await and error handling.<br>3. Set up Firebase or Supabase Authentication for email/password login.<br>4. Store authentication tokens securely using AsyncStorage.<br>5. Enable image uploads and storage using Firebase Storage or Expo FileSystem.<br>6. Implement Expo Notifications for task reminders and user engagement. |
-| **Testing and Integration** | 1. Perform unit and integration testing across all major components.<br> a. Validate navigation flows and prop passing.<br> b. Test AsyncStorage read/write reliability.<br> c. Verify correct handling of API responses and errors.<br>2. Conduct manual testing on Android and iOS simulators.<br>3. Validate advanced features（camera, sharing, notifications, authentication）in integrated environment.<br>4. Optimize performance (reduce render time, API latency, memory usage). |
-| **Deployment and Presentation** | 1. Configure Expo EAS Build pipeline for Android and iOS testing.<br>2. Generate APK or Expo Go build for team and instructor testing.<br>3. Conduct final bug fixes and usability refinements.<br>4. Prepare project presentation slides and demo video.<br>5. Submit documentation including feature summary, implementation details, and code repository link. |
 
 ---
 
@@ -292,7 +277,21 @@ The **7-day forecast** displays the expected weather trends for the upcoming wee
 Each day card shows:
 - High / Low temperature  
 - Weather icon  
-- Precipitation probability  
+- Precipitation probability
+
+---
+
+# **Development Guide**
+
+
+---
+
+# **Development Information**
+
+
+---
+
+
 
 ## **Individual Contributions**
 **Note on Git Commit History:**  
@@ -311,13 +310,6 @@ Due to a technical issue encountered during development, two team members, Yuye(
 
 ---
 
-## **Timeline**
+## **Lessons Learned and Concluding Remarks**
 
-| **Week** | **Tasks** |
-|-----------|-----------|
-| **Week 1** | • Set up Git repository and Expo TypeScript project.<br>• Define navigation routes and screen structure.<br>• Design Context API structure for global state.<br>• Set up mock REST API (JSON Server). |
-| **Week 2** | • Implement Home and Add Task screens with FlatList and input form.<br>• Integrate AsyncStorage for persistent task storage.<br>• Connect to mock REST API to fetch categories.<br>• Develop navigation between Home and Task Details. |
-| **Week 3** | • Implement Expo Notifications for task reminders.<br>• Integrate Expo Camera for photo attachment to tasks.<br>• Test image storage and display in Task Details.<br>• Refine form validation and task editing. |
-| **Week 4** | • Integrate Firebase/Supabase Authentication.<br>• Connect app with external API (e.g., weather/news API).<br>• Add social sharing functionality using React Native Share API.<br>• Optimize Context and AsyncStorage performance. |
-| **Week 5** | • Conduct full integration testing (Frontend + Backend + Advanced Features).<br>• Fix UI inconsistencies and responsiveness issues.<br>• Finalize EAS Build configuration for both platforms.<br>• Prepare presentation draft. |
-| **Week 6** | • Complete final testing and debugging.<br>• Record demo video and prepare slides.<br>• Conduct final presentation and submit build and documentation. |
+
