@@ -40,11 +40,14 @@ The primary objective of the Collaborative Task Manager project is to design and
 
 - Support collaboration and engagement through features like task sharing, user authentication, and optional cloud connectivity, ensuring usability for both teams and individual users.
 
+
+Collectively, these objectives are intended to guide the development of a complete, well-structured, and extensible task management application that demonstrates practical competence with contemporary mobile frameworks, native device APIs, and cloud-based services.
+
 ---
 
 # Techincal Stack
 
-### **1. Navigation – Expo Router (TypeScript)**
+### **1. Navigation – Expo Router**
 
 The app uses **Expo Router** for file-based routing. Screens automatically become navigable routes, and dynamic paths (e.g., `[id].tsx` for task details) work out of the box.
 
@@ -189,13 +192,6 @@ The app will incorporate user authentication to support secure and personalized 
 
 ### 4. Social Sharing
 Users will be able to share their completed tasks or motivational updates via the native sharing interface. This will leverage the [React Native Share API](https://supabase.com/docs/guides), enabling quick content sharing across apps such as Messages, Email, or social media platforms. Integrating this feature demonstrates proficiency in using native APIs to enhance user engagement and community interaction, providing users with a sense of accomplishment and connectivity.
-
-## Project Scope and Feasibility
-The project aims to deliver a complete and polished task management application that effectively utilizes React Native and Expo frameworks while maintaining a realistic development scope. The app combines essential functionalities such as navigation, data persistence, notifications, and backend integration to meet the course’s core technical requirements.
-
-The inclusion of advanced features, photo attachments through Expo Camera, integration with external APIs, user authentication, and social sharing enhances the app’s interactivity and complexity without exceeding the feasible workload for the project timeline. Each feature is modular and designed to integrate smoothly with the existing system architecture, ensuring that the development process remains maintainable and low-risk.
-
-By leveraging reliable and well-documented technologies such as React Native, Expo and Firebase/Supabase Authentication, the team ensures stability and scalability in both frontend and backend components. The scope remains well-balanced, ambitious enough to showcase technical proficiency with advanced APIs and mobile frameworks, yet achievable within the course duration.
 
 
 ---
@@ -422,5 +418,16 @@ Due to a technical issue encountered during development, two team members, Yuye(
 ---
 
 ## **Lessons Learned and Concluding Remarks**
+
+The development of the Collaborative Task Manager provided valuable insights into both the technical and collaborative aspects of building a modern cross-platform mobile application. Throughout the project, the team engaged with a broad spectrum of React Native and Expo concepts—ranging from navigation and state management to native device integration and backend communication—which contributed significantly to our understanding of mobile software development.
+
+
+We gained practical experience dealing with asynchronous workflows and multi-source data dependencies. Implementing task reminders, attaching camera images, exporting tasks as PDFs, and synchronizing data across devices required careful consideration of lifecycle events, permission handling, and error resilience. These challenges reinforced the need for thoughtful modularization and robust state handling, especially in environments where network availability or device capabilities vary widely.
+
+From a frontend perspective, the project highlighted the value of iterative interface design and continuous refinement. Ensuring consistent user experience across multiple screens, managing layout responsiveness, and designing intuitive interaction flows were recurring themes throughout development. These efforts helped us better appreciate the balance between functionality and usability in mobile app design.
+
+On the backend side, integrating Firebase Authentication and external REST APIs deepened our understanding of secure session management, cross-device consistency, and dynamic data fetching. This experience strengthened our ability to work with authentication flows, remote data retrieval, and cloud-enabled features—skills that are increasingly important in contemporary mobile development.
+
+Finally, the project emphasized the importance of teamwork, version control discipline, and clear communication. Coordinating contributions, resolving merge conflicts, and maintaining a coherent codebase required deliberate planning and collective responsibility. Despite occasional technical challenges, the collaborative process ultimately made the project more robust and better aligned with the original vision.
 
 
