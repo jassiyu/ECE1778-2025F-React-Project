@@ -9,14 +9,12 @@
     "@reduxjs/toolkit": "^2.9.0",
     "expo": "54.0.23",
     "expo-camera": "~17.0.9",
-    "expo-cli": "^6.3.12",
     "expo-constants": "~18.0.10",
     "expo-device": "~8.0.9",
     "expo-file-system": "~19.0.19",
     "expo-image-picker": "~17.0.8",
     "expo-linking": "~8.0.8",
     "expo-notifications": "~0.32.12",
-    "expo-permissions": "^14.4.0",
     "expo-print": "~15.0.7",
     "expo-router": "~6.0.14",
     "expo-sharing": "~14.0.7",
@@ -47,6 +45,7 @@
   },
   "private": true,
   "scripts": {
+    "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios"
   }
