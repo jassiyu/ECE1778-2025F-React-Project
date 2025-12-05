@@ -405,15 +405,27 @@ Each day card shows:
 Due to a technical issue encountered during development, two team members, Yuye(Allen) Huang and Boyan(Anna) Liang, were unable to properly authenticate Git commits using their individual GitHub accounts. As a temporary workaround, both members contributed code through the same shared Git identity on the main branch. Although the commit history does not fully reflect individual authorship, we documented all contributions internally to ensure accurate representation of each member’s work. The shared commit history therefore reflects collaborative development activity rather than the work of a single contributor.
 
 
+## Team Contributions Summary
+
 | **Category** | **Task Description** | **Anna** | **Jasmine** | **Allen** |
-|---------------|----------------------|-----------|--------------|-----------|
-| **Design** | App structure, screen flow, and UI layout planning | ✓ | ✓ |   |
-| **Frontend** | Navigation setup (Stack + Tab), React Native UI (Task List, Add Task, Details) | ✓ | ✓ |   |
-| **Backend / Integration** | REST API setup, Firebase Authentication, API linking, and AsyncStorage integration |   |   | ✓ |
-| **Advanced Features** | Camera API, Social Sharing, External API connection, and Auth implementation |   |   | ✓ |
-| **State Management** | Context API, Reducer structure, and type definitions | ✓ |   | ✓ |
-| **Testing** | Frontend testing and bug reporting | ✓ | ✓ | ✓ |
-| **Deployment** | EAS Build configuration, packaging, and final presentation |   | ✓ | ✓ |
+|--------------|----------------------|----------|-------------|-----------|
+| **Project Setup** | Initial project structure, Expo configuration, EAS build setup, lockfile fixes | ✔️ | ✔️ | — |
+| **Navigation & App Structure** | Restructured `app/` directory, fixed routing, removed menu bar from auth screen | — | ✔️ | — |
+| **State Management & Logic** | Implement Redux logic, maintain global state flow | ✔️ | ✔️ | — |
+| **Task CRUD Features** | Implement create, edit, delete functions; fix due date bugs; refine task logic | ✔️ | ✔️ | — |
+| **UI/UX Design** | Global styling, home screen UI redesign, details screen improvements, icon updates | ✔️ | ✔️ | ✔️ |
+| **Filtering & Sorting** | Added filters, show completed toggle, task stats | — | ✔️ | — |
+| **Notifications** | Implement reminder scheduling, daily notifications, time-offset logic | — | ✔️ | — |
+| **Camera Integration** | Implement camera & URI handling; attach photo feature | ✔️ | ✔️ | ✔️ |
+| **Weather Feature** | Implement weather API integration, fix UI flow, improve usability | — | — | ✔️ |
+| **PDF Export & Sharing** | Add task PDF export and sharing functionality | — | — | ✔️ |
+| **User Authentication** | Firebase setup, login/signup pages, cloud sync | — | — | ✔️ |
+| **Local Login Mode** | AsyncStorage-based authentication, offline task persistence | ✔️ | — | — |
+| **Backend Integration** | Firebase database integration, REST API (JSON Server) interactions | ✔️ | — | ✔️ |
+| **Bug Fixing** | Fix null image URIs, due date issues, UI bugs, empty URI bug | — | ✔️ | ✔️ |
+| **Deployment** | EAS Build, fix environment issues, update config | ✔️ | — | — |
+
+
 
 ---
 
