@@ -148,15 +148,28 @@ Users without an account can switch to the **Sign Up** tab.
 Both screens include an option to **Clear All Saved Accounts & Tasks** for resetting local data.
 
 ## **Main Screen**
-After logging in, the **My Tasks** screen displays all tasks associated with your account, as well as a button called **Add New Task**.
-Each task card shows:
-   - Title  
-   - Due date  
-   - Status  
-   - Priority  
-Tap any task to view or edit details.
+After logging in, users arrive on the Main screen, where they can see and manage all tasks.
 
-Tap **Add New Task** on the main screen.
+Key elements include:
+- **Task Summary Cards** showing Total, Completed, and High Priority counts.
+- **Task Filters**:  
+  - **ALL** – all tasks  
+  - **TODAY** – tasks due today  
+  - **UPCOMING** – future tasks  
+- **Sort Options**:  
+  Tap the **Sort** menu to organize tasks by:  
+  - Due date (ascending/descending)  
+  - Priority (ascending/descending)  
+- **Show Completed Toggle**: show or hide finished tasks.
+
+Tasks are displayed with:
+- Title  
+- Due date  
+- Priority indicator (green = low, yellow = medium, red = high)
+
+Tapping any task opens its detailed view.
+
+Users can quickly create tasks using the floating **+** button.
 Enter:
    - Title  
    - Description (optional)  
@@ -172,18 +185,114 @@ Tap the **Logout** button in the top-right corner of the My Tasks screen.
 
 ## **Task Detail Screen**
 
-Tap **Edit** on the task card.
-  - Update the task fields.
-  - Tap **Save** to apply changes.
+The **Task Details** screen provides a complete view of an individual task, including its status, priority, due date, description, and any attached photos. From this page, users can edit the task, share it, export it as a PDF, or delete it. This screen is designed to present all critical information in one place while offering convenient management actions.
 
 
-Tap **Delete** on the task card.
-  - Confirm deletion.
+### **1. Viewing Task Information**
 
-Changes are persisted locally or to Firebase depending on the login mode.
+At the top of the screen, users see the task title and key details, including:
+
+- **Status** (e.g., Ongoing or Completed)  
+- **Priority** (Low, Medium, or High)  
+- **Due date and time**  
+- **Description** (if provided; otherwise shown as “No description”)  
+
+If the task has a photo attached, it is displayed in a full-width preview under the “Attached Photo” section.
+
+Users can:
+- visually review the image for context (e.g., meeting notes, location reminders, receipts)
+- verify that the correct image is associated with the task  
+
+Photos are saved based on the login mode:
+- **Local login:** stored locally on the device  
+- **Firebase login:** stored in cloud storage 
 
 
+### **2. Editing the Task**
 
+At the bottom of the screen, the **blue pencil icon** allows users to modify the task.
+
+**Edit includes:**
+- Title  
+- Description  
+- Priority  
+- Status  
+- Due date and time  
+- Attached photo  
+
+Once changes are saved, the updated task appears on the Main Screen immediately.
+
+
+### **3. Sharing the Task**
+
+The **share icon** lets users distribute the task’s details via the device’s native share sheet.
+
+Users can share through:
+- Messages  
+- Email  
+- AirDrop  
+- Social apps  
+- Other share-enabled platforms  
+
+This is useful for collaborative work environments or quick communication.
+
+
+### **4. Exporting the Task as a PDF**
+
+The **PDF icon** allows users to export the task details—including title, due date, description, and photo—into a formal PDF document.
+
+Common uses:
+- Saving a task record  
+- Sending a formatted report  
+- Attaching the information to emails or submissions  
+
+The PDF is generated locally using the task's current information.
+
+
+### **5. Deleting the Task**
+
+The **red trash icon** permanently removes the task from the system.
+
+Users must confirm deletion, and once deleted:
+- The task is removed from the Home Screen  
+- The change is saved to local storage or Firebase depending on login mode  
+
+
+## **Weather Screen**
+
+The **Weather** screen provides real-time and forecasted weather information to help users plan their tasks more effectively. This feature integrates a third-party weather API and presents the data in a clean, easy-to-navigate format. Users can switch between cities, check hourly conditions, and review a full 7-day outlook.
+
+At the top of the screen, a row of city buttons allows users to quickly switch between multiple preset locations, such as:
+
+- Toronto  
+- New York  
+- Vancouver  
+- Beijing  
+
+Users can:
+- Tap any city name to instantly refresh the weather data for that location.
+- The selected city is highlighted for clarity.
+- The city label below (e.g., *Toronto, Canada*) confirms which location is currently active.
+
+A large weather card displays the **current conditions**, including:
+
+- **Temperature** (e.g., –1°C)  
+- **Weather description** (e.g., Partly cloudy)  
+- **Wind speed**
+- A corresponding **weather icon**  
+
+The **hourly forecast section** shows upcoming weather conditions for the next several hours.
+
+Each hourly card includes:
+- Projected temperature  
+- Precipitation probability (%)
+
+The **7-day forecast** displays the expected weather trends for the upcoming week.
+
+Each day card shows:
+- High / Low temperature  
+- Weather icon  
+- Precipitation probability  
 
 ## **Individual Contributions**
 **Note on Git Commit History:**  
