@@ -1,14 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   Pressable,
   Switch,
   StyleSheet,
+  TouchableOpacity,
+  Modal,
+  Platform,
 } from "react-native";
 import { colors } from "../constants/colors";
-import { ActionSheetIOS, TouchableOpacity } from "react-native";
-
 
 type FilterType = "all" | "today" | "upcoming";
 type SortType = "none" | "due" | "priority";
@@ -38,80 +39,119 @@ export default function TaskFilters({
   showCompleted,
   onToggleCompleted,
 }: Props) {
+  
+  const [sortModalVisible, setSortModalVisible] = useState(false);
+
   function openSortMenu() {
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        options: ["Cancel", "None", "Due Date", "Priority"],
-        cancelButtonIndex: 0,
-      },
-      (index) => {
-        if (index === 1) setSortBy("none");
-        if (index === 2) setSortBy("due");
-        if (index === 3) setSortBy("priority");
-      }
-    );
+    setSortModalVisible(true); // 全平台都打开 modal
   }
 
   return (
-    <View style={styles.container}>
+    <>
+      {/* MAIN UI */}
+      <View style={styles.container}>
 
-      {/* ---------- FILTER TABS ---------- */}
-      <View style={styles.segment}>
-        {(["all", "today", "upcoming"] as FilterType[]).map((item) => (
-          <Pressable
-            key={item}
-            onPress={() => onChangeFilter(item)}
-            style={[
-              styles.segmentButton,
-              filter === item && styles.segmentActive,
-            ]}
-          >
-            <Text
+        {/* FILTER TABS */}
+        <View style={styles.segment}>
+          {(["all", "today", "upcoming"] as FilterType[]).map((item) => (
+            <Pressable
+              key={item}
+              onPress={() => onChangeFilter(item)}
               style={[
-                styles.segmentText,
-                filter === item && styles.segmentTextActive,
+                styles.segmentButton,
+                filter === item && styles.segmentActive,
               ]}
             >
-              {item.toUpperCase()}
+              <Text
+                style={[
+                  styles.segmentText,
+                  filter === item && styles.segmentTextActive,
+                ]}
+              >
+                {item.toUpperCase()}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        {/* SORT SECTION */}
+        <View style={styles.sortRow}>
+          <TouchableOpacity style={styles.sortBox} onPress={openSortMenu}>
+            <Text style={styles.sortText}>
+              Sort: {sortBy === "none" ? "None" : sortBy === "due" ? "Due Date" : "Priority"}
             </Text>
+          </TouchableOpacity>
+
+          {/* asc / desc */}
+          {sortBy !== "none" && (
+            <Pressable
+              style={styles.sortButton}
+              onPress={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+            >
+              <Text style={styles.sortLabel}>
+                {sortOrder === "asc" ? "↑ Asc" : "↓ Desc"}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+
+        {/* SHOW COMPLETED */}
+        <View style={styles.toggleRow}>
+          <Text style={styles.toggleLabel}>Show Completed</Text>
+          <Switch
+            value={showCompleted}
+            onValueChange={onToggleCompleted}
+            thumbColor={showCompleted ? colors.primary : "#ccc"}
+            trackColor={{ true: "#dbe6ff", false: "#ccc" }}
+          />
+        </View>
+      </View>
+
+      {/* UNIVERSAL SORT MODAL */}
+      <Modal
+        transparent
+        visible={sortModalVisible}
+        animationType="fade"
+        onRequestClose={() => setSortModalVisible(false)}
+      >
+        <Pressable
+          style={styles.modalBg}
+          onPress={() => setSortModalVisible(false)}
+        >
+          {/* IMPORTANT: inner Pressable to STOP touch propagation */}
+          <Pressable style={styles.modalBox} onPress={() => {}}>
+            
+            <Pressable
+              onPress={() => {
+                setSortBy("none");
+                setSortModalVisible(false);
+              }}
+            >
+              <Text style={styles.modalItem}>None</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setSortBy("due");
+                setSortModalVisible(false);
+              }}
+            >
+              <Text style={styles.modalItem}>Due Date</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setSortBy("priority");
+                setSortModalVisible(false);
+              }}
+            >
+              <Text style={styles.modalItem}>Priority</Text>
+            </Pressable>
+
           </Pressable>
-        ))}
-      </View>
-
-      {/* ---------- SORT SECTION ---------- */}
-      <View style={styles.sortRow}>
-        <TouchableOpacity style={styles.sortBox} onPress={openSortMenu}>
-          <Text style={styles.sortText}>
-            Sort: {sortBy === "none" ? "None" : sortBy === "due" ? "Due Date" : "Priority"}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Asc / Desc toggle */}
-        {sortBy !== "none" && (
-          <Pressable
-            style={styles.sortButton}
-            onPress={() =>
-              setSortOrder(sortOrder === "asc" ? "desc" : "asc")
-            }
-          >
-            <Text style={styles.sortLabel}>
-              {sortOrder === "asc" ? "↑ Asc" : "↓ Desc"}
-            </Text>
-          </Pressable>
-        )}
-      </View>
-
-      {/* ---------- SHOW COMPLETED ---------- */}
-      <View style={styles.toggleRow}>
-        <Text style={styles.toggleLabel}>Show Completed</Text>
-        <Switch
-          value={showCompleted}
-          onValueChange={onToggleCompleted}
-          thumbColor={showCompleted ? colors.primary : "#ccc"}
-          trackColor={{ true: "#dbe6ff", false: "#ccc" }}
-        />
-      </View>
-    </View>
+        </Pressable>
+      </Modal>
+    </>
   );
 }
 
@@ -121,7 +161,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
-  // ----- segment filter -----
+  // SEGMENT
   segment: {
     flexDirection: "row",
     backgroundColor: colors.card,
@@ -147,9 +187,8 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // ----- sort box -----
+  // SORT BOX
   sortBox: {
-    alignSelf: "flex-start",
     paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: colors.card,
@@ -158,23 +197,19 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginTop: 10,
   },
-
   sortText: {
     fontSize: 14,
     color: colors.textPrimary,
-    fontWeight: "500",
   },
 
-  // ----- sort row -----
   sortRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginTop: 10,
   },
+
   sortButton: {
-    alignSelf: "flex-start",
-    marginTop: 10,
     paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: colors.card,
@@ -187,16 +222,37 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
 
-  // ----- toggle show completed -----
+  // SWITCH
   toggleRow: {
     marginTop: 14,
-    paddingHorizontal: 4,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   toggleLabel: {
     fontSize: 16,
+    color: colors.textPrimary,
+  },
+
+  // MODAL
+  modalBg: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: 240,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    overflow: "hidden",
+  },
+  modalItem: {
+    paddingVertical: 14,
+    fontSize: 16,
+    textAlign: "center",
+    borderBottomWidth: 1,
+    borderColor: "#eee",
     color: colors.textPrimary,
   },
 });
