@@ -44,6 +44,117 @@ The primary objective of the Collaborative Task Manager project is to design and
 
 # Techincal Stack
 
+### **1. Navigation – Expo Router (TypeScript)**
+
+The app uses **Expo Router** for file-based routing. Screens automatically become navigable routes, and dynamic paths (e.g., `[id].tsx` for task details) work out of the box.
+
+- Simple, declarative navigation using `router.push()` and `router.replace()`
+- Type-safe parameter handling
+- No stack/tab boilerplate needed
+- Excellent integration with Expo’s ecosystem
+
+
+
+### **2. State Management – Redux Toolkit**
+
+The app’s global state is managed through **Redux Toolkit**, including:
+
+- `userSlice` for authentication state
+- `taskSlice` for storing and updating all tasks
+- Selectors (e.g., `selectTaskById`) for efficient querying
+- Typed dispatch (`AppDispatch`) and selectors with TypeScript
+
+Redux ensures predictable state updates across all screens, especially since tasks and authentication state must remain synchronized across Add/Edit, Home, Weather, and Details screens.
+
+
+
+### **3. Local Persistence – AsyncStorage**
+
+The application stores local credentials and locally saved tasks using **AsyncStorage**.
+
+Use cases:
+- Offline login mode
+- Device-only task persistence
+- Storing local user accounts (email + password pairs)
+
+Local login mode ensures tasks remain **on this device only** and do **not synchronize across devices**.
+
+
+
+### **4. Cloud Services – Firebase Authentication + Firestore Sync**
+
+For cloud login, the app integrates:
+
+- **Firebase Authentication** (email/password)
+- **Remote task synchronization** using a custom Firestore-backed function (`getTasksForUser`, `upsertTaskForUser`)
+
+Cloud mode enables:
+
+- Multi-device continuity  
+- Centralized storage of all tasks  
+- Seamless login across platforms  
+
+This dual-mode (local + cloud) architecture is a major feature of the project.
+
+
+
+### **5. Native Device Features – Expo SDK**
+
+The project uses several native Expo modules:
+
+- **Expo Camera** – Capture photos and attach them to tasks
+- **Expo Notifications** – Schedule reminders and daily alerts
+- **Expo FileSystem + PDF generation service** – Export fully formatted task PDFs
+- **React Native Share API** – Share tasks through system share dialogs
+
+This ensures a rich, native-like mobile experience across iOS and Android.
+
+
+
+### **6. External Weather API – REST Integration (`weatherApi.ts`)**
+
+A dedicated `weatherApi.ts` module is used to fetch real-time weather data for multiple cities.  
+This includes:
+
+- Current temperature and conditions  
+- Hourly forecast  
+- 7-day forecast  
+
+The Weather screen demonstrates:
+
+- **Asynchronous `fetch` requests**  
+- **Dynamic UI rendering based on API response**
+- **Error handling for network failures**
+- **Data-driven components (Today, Hourly, Weekly weather sections)**
+
+This satisfies the course requirement for integrating a **third-party REST API**.
+
+
+
+### **7. UI Framework & Component Architecture**
+
+- **React Native + TypeScript** for typed, reusable UI components  
+- Shared styling modules (`globalStyles`, `inputStyles`, `textStyles`)  
+- Reusable building blocks such as:
+  - `PrimaryButton`
+  - `ActionButton`
+  - `TaskCard`
+  - `CameraButton`  
+
+Visual consistency and modularity are maintained across all screens.
+
+
+
+### **8. Development & Deployment Tools**
+
+- **Expo Go** for rapid mobile preview  
+- **Expo EAS Build** for generating Android and iOS builds  
+- **GitHub** for version control  
+- **ESLint / Prettier** (optional but supported) for code formatting  
+
+---
+
+
 # Features
 
 The following feature set outlines how the project’s objectives will be achieved through the effective use of core React Native and Expo technologies. The features are divided into core and advanced components to reflect a structured, incremental development approach.
