@@ -394,13 +394,117 @@ Each day card shows:
 
 ---
 
-# **Development Guide**
+# Development Guide
 
+This section describes how to set up the project locally, install dependencies, and run the application in development mode.
 
----
+## 1. Prerequisites
 
-# **Development Information**
+Before running the project, ensure the following tools are installed:
 
+### Required
+- Node.js ≥ 18
+- npm ≥ 9
+- Expo CLI
+- Git
+- Android Studio (SDK 34)
+
+Project stack: Expo SDK 54, React Native 0.81.5, TypeScript 5.9, Expo Router v6, Redux Toolkit, AsyncStorage, Firebase, Expo Camera/Notifications.
+
+## 2. Cloning the Repository
+
+```sh
+git clone https://github.com/jassiyu/ECE1778-2025F-React-Project.git
+cd collaborative-task-manager
+```
+
+## 3. Installing Dependencies
+
+```sh
+npm install
+```
+
+## 4. Project Structure
+
+The project follows Expo Router’s file-based navigation system.
+
+```
+/
+├── app/                     
+├── assets/                  
+├── components/              
+├── constants/               
+├── features/                
+├── Service/                 
+├── storage/                 
+├── store/                   
+├── styles/                  
+├── types/                   
+├── UserGuideScreenshot/     
+├── app.json                 
+├── eas.json                 
+├── package.json
+└── tsconfig.json
+```
+
+Expo typed routes are enabled under:
+```json
+"experiments": { "typedRoutes": true }
+```
+
+## 5. Running the App
+
+Start the application using:
+
+```sh
+npx expo start
+```
+
+This launches the Expo development server. You may scan the QR code with Expo Go or run it on an emulator.
+
+# Deployment Information
+
+This section outlines how the application is packaged and delivered for Android using Expo’s EAS Build service.
+
+## 1. Build Configuration
+
+The project uses the **preview** profile defined in `eas.json`:
+
+- **Distribution:** internal  
+- **Platform:** Android  
+- **Artifact:** APK  
+- **Workflow:** managed  
+
+This profile produces a directly installable `.apk` file.
+
+## 2. App Configuration
+
+Key deployment settings (from `app.json`):
+
+- **Android package name:** `com.anonymous.collaborativetaskmanager`
+- **Permissions:**
+  - `android.permission.CAMERA`
+  - `android.permission.RECORD_AUDIO`
+- **Enabled plugins:**
+  - expo-router  
+  - expo-camera  
+  - expo-notifications  
+- **Adaptive icon** and **splash screen** included  
+- **Edge-to-edge UI** enabled on Android 13+
+
+These configurations ensure the build runs identically across Expo Go, emulators, and standalone APKs.
+
+## 3. Building the APK
+
+To reproduce the APK used for submission:
+
+```sh
+npm exec eas build --platform android --profile preview
+```
+
+## 4. Final APK
+
+The generated APK is included directly in the root directory of this repository.
 
 ---
 
@@ -429,7 +533,7 @@ Due to a technical issue encountered during development, two team members, Yuye(
 | **Local Login Mode** | AsyncStorage-based authentication, offline task persistence | ✔️ | — | — |
 | **Backend Integration** | Firebase database integration, REST API (JSON Server) interactions | ✔️ | — | ✔️ |
 | **Bug Fixing** | Fix null image URIs, due date issues, UI bugs, empty URI bug | — | ✔️ | ✔️ |
-| **Deployment** | EAS Build, fix environment issues, update config | ✔️ | — | — |
+| **Deployment** | EAS Build, fix environment issues, update config | ✔️ | — | ✔️ |
 
 
 
