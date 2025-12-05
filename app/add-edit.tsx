@@ -82,6 +82,7 @@ export default function AddEditScreen() {
     task?.dueDate ? new Date(task.dueDate) : undefined
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [enableTime, setEnableTime] = useState(true);
   const [priority, setPriority] = useState<"low" | "medium" | "high">(
     task?.priority || "medium"
@@ -245,6 +246,7 @@ export default function AddEditScreen() {
         multiline
       />
 
+      <Text style={styles.label}>Due Date:</Text>
       <Pressable onPress={() => setShowDatePicker(true)} style={styles.input}>
         <Text
           style={[
@@ -261,58 +263,96 @@ export default function AddEditScreen() {
         </Text>
       </Pressable>
 
+
       {showDatePicker && (
-        <View
-          style={{
-            marginBottom: 12,
-            backgroundColor: colors.white,
-            borderRadius: 8,
-            padding: 12,
-          }}
-        >
-          <DateTimePicker
-            value={dueDate || new Date()}
-            mode={enableTime ? "datetime" : "date"}
-            display="inline"
-            onChange={(event, selectedDate) => {
+        <DateTimePicker
+          value={dueDate || new Date()}
+          mode="date"
+          display={Platform.OS === "ios" ? "inline" : "calendar"}
+          onChange={(event, selectedDate) => {
+            if (event.type === "dismissed") {
               setShowDatePicker(false);
-              if (selectedDate) {
-                if (!enableTime) {
-                  selectedDate.setHours(0, 0, 0, 0);
-                }
-                setDueDate(selectedDate);
+              return;
+            }
+
+            const pickedDate = selectedDate || new Date();
+            pickedDate.setHours(0, 0, 0, 0);
+
+            setShowDatePicker(false);
+
+            if (enableTime) {
+              // Android → 下一步弹 Time Picker
+              setDueDate(pickedDate);
+              setShowTimePicker(true);
+            } else {
+              // iOS inline 或 date-only
+              setDueDate(pickedDate);
+            }
+          }}
+        />
+      )}
+
+      {showTimePicker && (
+        <DateTimePicker
+          value={dueDate || new Date()}
+          mode="time"
+          display="spinner"
+          onChange={(event, selectedTime) => {
+            if (event.type === "dismissed") {
+              setShowTimePicker(false);
+              return;
+            }
+
+            if (!selectedTime) {
+              setShowTimePicker(false);
+              return;
+            }
+
+            const finalDate = new Date(dueDate || new Date());
+            finalDate.setHours(selectedTime.getHours());
+            finalDate.setMinutes(selectedTime.getMinutes());
+
+            setShowTimePicker(false);
+            setDueDate(finalDate);
+          }}
+        />
+      )}
+
+      {/* Include Time + Switch + Clear (same row) */}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Text style={[styles.label, { paddingBottom: 12 }]}>Include Time</Text>
+
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 160, paddingBottom: 12}}>
+          <Switch
+            value={enableTime}
+            onValueChange={(v) => {
+              setEnableTime(v);
+
+              if (!v && dueDate) {
+                const newDate = new Date(dueDate);
+                newDate.setHours(0, 0, 0, 0);
+                setDueDate(newDate);
               }
             }}
+            trackColor={{ false: "#ccc", true: colors.primary }}
           />
 
-          {/* Switch to toggle time selection */}
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginTop: 12,
-            }}
-          >
-            <Text style={[styles.label, { marginRight: 10 }]}>
-              Include Time
-            </Text>
-            <Switch
-              value={enableTime}
-              onValueChange={setEnableTime}
-              trackColor={{ false: "#ccc", true: colors.primary }}
-            />
-          </View>
+          {dueDate && (
+            <Pressable
+              onPress={() => setDueDate(undefined)}
+              style={styles.clearButtonSmall}
+            >
+              <Text style={styles.clearButtonSmallText}>Clear</Text>
+            </Pressable>
+          )}
         </View>
-      )}
-
-      {dueDate && (
-        <Pressable
-          onPress={() => setDueDate(undefined)}
-          style={styles.clearButton}
-        >
-          <Text style={styles.clearButtonText}>Clear</Text>
-        </Pressable>
-      )}
+      </View>
 
       <Text style={styles.label}>Reminder:</Text>
       <Pressable
@@ -442,16 +482,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textPrimary,
   },
-  clearButton: {
-    alignSelf: "flex-end",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+  clearButtonSmall: {
+    paddingVertical: 4,
+    paddingHorizontal: 10,
     backgroundColor: colors.border,
-    borderRadius: 8,
+    borderRadius: 6,
   },
-  clearButtonText: {
+  clearButtonSmallText: {
+    fontSize: 15,
     color: colors.textPrimary,
-    fontSize: 14,
   },
   dropdown: {
     backgroundColor: colors.white,
