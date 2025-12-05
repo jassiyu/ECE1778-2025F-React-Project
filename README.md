@@ -430,21 +430,82 @@ The project follows Expo Router’s file-based navigation system.
 
 ```
 /
-├── app/                     
-├── assets/                  
-├── components/              
-├── constants/               
-├── features/                
-├── Service/                 
-├── storage/                 
-├── store/                   
-├── styles/                  
-├── types/                   
-├── UserGuideScreenshot/     
-├── app.json                 
-├── eas.json                 
-├── package.json
-└── tsconfig.json
+├─app
+│  │  add-edit.tsx
+│  │  _layout.tsx
+│  │  
+│  ├─(auth)
+│  │      index.tsx
+│  │      _layout.tsx
+│  │      
+│  ├─(tabs)
+│  │      index.tsx
+│  │      weather.tsx
+│  │      _layout.tsx
+│  │      
+│  └─details
+│          [id].tsx
+│          
+├─assets
+│      adaptive-icon.png
+│      favicon.png
+│      icon.png
+│      splash-icon.png
+│      
+├─components
+│      ActionButton.tsx
+│      CameraButton.tsx
+│      Card.tsx
+│      LoginScreenContent.tsx
+│      PrimaryButton.tsx
+│      StatsOverview.tsx
+│      TaskCard.tsx
+│      TaskFilters.tsx
+│      TaskItem.tsx
+│      
+├─constants
+│      colors.ts
+│      
+├─features
+│      .DS_Store
+│      taskSlice.ts
+│      userSlice.ts
+│      
+├─Service
+│      camera.ts
+│      exportTaskPdf.ts
+│      firebase.ts
+│      notification.ts
+│      shareTask.ts
+│      userTasksBackend.ts
+│      weatherApi.ts
+│      
+├─storage
+│      authStorage.ts
+│      taskStorage.ts
+│      
+├─store
+│      store.ts
+│      
+├─styles
+│      buttonStyles.ts
+│      cardStyles.ts
+│      globalStyles.ts
+│      inputStyles.ts
+│      listStyles.ts
+│      textStyles.ts
+│      
+├─types
+│      index.ts
+│      
+└─UserGuideScreenshot
+        Add.png
+        Details.png
+        Edit.png
+        Login.png
+        Main.png
+        Signup.png
+        Weather.png
 ```
 
 Expo typed routes are enabled under:
@@ -532,7 +593,7 @@ Due to a technical issue encountered during development, two team members, Yuye(
 | **User Authentication** | Firebase setup, login/signup pages, cloud sync | — | — | ✔️ |
 | **Local Login Mode** | AsyncStorage-based authentication, offline task persistence | ✔️ | — | — |
 | **Backend Integration** | Firebase database integration, REST API (JSON Server) interactions | ✔️ | — | ✔️ |
-| **Bug Fixing** | Fix null image URIs, due date issues, UI bugs, empty URI bug | — | ✔️ | ✔️ |
+| **Bug Fixing** | Fix null image URIs, due date issues, UI bugs, empty URI bug | ✔️ | ✔️ | ✔️ |
 | **Deployment** | EAS Build, fix environment issues, update config | ✔️ | — | ✔️ |
 
 
