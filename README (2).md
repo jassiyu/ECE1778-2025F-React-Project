@@ -97,7 +97,6 @@ Cloud mode enables:
 - Centralized storage of all tasks  
 - Seamless login across platforms  
 
-This dual-mode (local + cloud) architecture is a major feature of the project.
 
 
 
@@ -110,7 +109,6 @@ The project uses several native Expo modules:
 - **Expo FileSystem + PDF generation service** – Export fully formatted task PDFs
 - **React Native Share API** – Share tasks through system share dialogs
 
-This ensures a rich, native-like mobile experience across iOS and Android.
 
 
 
@@ -130,7 +128,6 @@ The Weather screen demonstrates:
 - **Error handling for network failures**
 - **Data-driven components (Today, Hourly, Weekly weather sections)**
 
-This satisfies the course requirement for integrating a **third-party REST API**.
 
 
 
@@ -152,8 +149,6 @@ Visual consistency and modularity are maintained across all screens.
 
 - **Expo Go** for rapid mobile preview  
 - **Expo EAS Build** for generating Android and iOS builds  
-- **GitHub** for version control  
-- **ESLint / Prettier** (optional but supported) for code formatting  
 
 ---
 
