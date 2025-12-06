@@ -3,13 +3,13 @@ ECE1778H Creative Applications for Mobile Devices 2025 Fall Project
 
 ## Team Information
 - **Team Member**: Yuye(Allen) Huang \
-  **Student Number**: 1006663905
+  **Student Number**: 1006663905 \
   **Email**: yuye.huang@mail.utoronto.ca
 - **Team Member**: Siyu(Jasmine) Shao \
-  **Student Number**: 1007147204
+  **Student Number**: 1007147204 \
   **Email**: jasmine.shao@mail.utoronto.ca
 - **Team Member**: Boyan(Anna) Liang \
-  **Student Number**: 1007030650
+  **Student Number**: 1007030650 \
   **Email**: annaanna.liang@mail.utoronto.ca
 
 ---
