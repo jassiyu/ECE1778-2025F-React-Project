@@ -4,10 +4,13 @@ ECE1778H Creative Applications for Mobile Devices 2025 Fall Project
 ## Team Information
 - **Team Member**: Yuye(Allen) Huang \
   **Student Number**: 1006663905
+  **Email**: yuye.huang@mail.utoronto.ca
 - **Team Member**: Siyu(Jasmine) Shao \
   **Student Number**: 1007147204
+  **Email**: jasmine.shao@mail.utoronto.ca
 - **Team Member**: Boyan(Anna) Liang \
   **Student Number**: 1007030650
+  **Email**: annaanna.liang@mail.utoronto.ca
 
 ---
 
@@ -691,4 +694,7 @@ On the backend side, integrating Firebase Authentication and external REST APIs 
 
 Finally, the project emphasized the importance of teamwork, version control discipline, and clear communication. Coordinating contributions, resolving merge conflicts, and maintaining a coherent codebase required deliberate planning and collective responsibility. Despite occasional technical challenges, the collaborative process ultimately made the project more robust and better aligned with the original vision.
 
+---
 
+ ## Video Demo
+ [Video Demo Link](https://drive.google.com/file/d/1TKOrEmrG26kQSkyoCOWa_lXNKVC7HLRv/view?usp=sharing)
