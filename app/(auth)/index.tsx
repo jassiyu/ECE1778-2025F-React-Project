@@ -86,7 +86,7 @@ export default function AuthScreen() {
     }, 0);
   };
 
-  // --------------------- 本地登录 / 注册 ---------------------
+  // --------------------- local login and sign up ---------------------
   const handleAuthSubmit = async () => {
     setError(null);
 
@@ -147,15 +147,13 @@ export default function AuthScreen() {
         return;
       }
 
-      // ✅ 记录到 Redux
       dispatch(login(email));
 
-      // ✅ 本地登录也开通知
+    
       requestNotificationPermission().then(() => {
         scheduleDailyReminder();
       });
 
-      // ✅ 进主界面
       router.replace("/(tabs)");
       return;
     }
@@ -188,12 +186,12 @@ export default function AuthScreen() {
 
       const firebaseEmail = loginCred.user.email ?? trimmedEmail;
 
-      // 保存到本地 users
+      // save to local users
       const users = await loadUsers();
       const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
       await saveUsers(newUsers);
 
-      // 从 Firestore 拉任务
+      // firbase tasks
       try {
         const remoteTasks = await getTasksForUser(firebaseEmail);
         dispatch(setTasks(remoteTasks));
@@ -205,7 +203,7 @@ export default function AuthScreen() {
         );
       }
 
-      // ✅ Redux 记录当前用户
+
       dispatch(login(firebaseEmail));
 
       requestNotificationPermission().then(() => {
@@ -268,12 +266,12 @@ export default function AuthScreen() {
 
       const firebaseEmail = cred.user.email ?? trimmedEmail;
 
-      // 保存到本地 users
+      // save users
       const users = await loadUsers();
       const newUsers = { ...users, [firebaseEmail]: trimmedPassword };
       await saveUsers(newUsers);
 
-      // 从 Firestore 拉任务
+      // tasks from firebase
       try {
         const remoteTasks = await getTasksForUser(firebaseEmail);
         dispatch(setTasks(remoteTasks));
@@ -282,7 +280,7 @@ export default function AuthScreen() {
         console.warn("Failed to load tasks from Firestore after signup:", err2);
       }
 
-      // 登录状态
+     
       dispatch(login(firebaseEmail));
 
       requestNotificationPermission().then(() => {
@@ -308,7 +306,7 @@ export default function AuthScreen() {
     }
   };
 
-  // ---------------------- 清空所有本地账户 + 任务 ----------------------
+  // ---------------------- delete all ----------------------
   const handleClearAllUsers = async () => {
     Alert.alert(
       "Confirm Delete",
