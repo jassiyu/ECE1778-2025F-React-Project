@@ -114,7 +114,7 @@ export default function AddEditScreen() {
         task.reminderOffset !== undefined ? task.reminderOffset : null
       );
     }
-    //TBD - await scheduleTaskReminder(taskId, title, dueDate, reminderOffset);
+    //await scheduleTaskReminder(taskId, title, dueDate, reminderOffset);
   }, [task]);
 
   const handleSubmit = async () => {
@@ -138,11 +138,11 @@ export default function AddEditScreen() {
       }
     }
 
-    // ⭐ 决定这个任务属于哪个用户（ownerEmail）
+    // decide owner eamil of tasks
     const ownerEmail =
-      // 编辑已有任务时，保留原来的 ownerEmail
+      // keep ownerEmail while editing
       (task as any)?.ownerEmail ||
-      // 新建任务时，使用路由传进来的 userEmail
+      // use userEmail when creating tasks
       (typeof userEmail === "string" && userEmail.length > 0
         ? userEmail
         : "");
@@ -165,7 +165,7 @@ export default function AddEditScreen() {
       priority,
       completed,
       imageUri: imageUri ?? null,
-      ownerEmail, // ⭐ 保存 ownerEmail
+      ownerEmail, // save ownerEmail
       reminderOffset, // how early to remind
     };
 
