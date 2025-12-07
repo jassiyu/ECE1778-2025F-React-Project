@@ -15,7 +15,7 @@ import type { Task } from "../types";
 
 const COLLECTION_NAME = "userTasks";
 
-// 🔹 Load all tasks for a given user from Firestore
+// Load all tasks for a given user from Firestore
 export async function getTasksForUser(ownerEmail: string): Promise<Task[]> {
   if (!ownerEmail) return [];
 
@@ -51,7 +51,7 @@ export async function getTasksForUser(ownerEmail: string): Promise<Task[]> {
   return tasks;
 }
 
-// 🔹 Upsert (create or update) a user task in Firestore
+// create or update a user task in Firestore
 export async function upsertTaskForUser(task: Task): Promise<void> {
   if (!task.id) {
     console.warn("upsertTaskForUser: task.id is missing");
@@ -64,8 +64,7 @@ export async function upsertTaskForUser(task: Task): Promise<void> {
 
   const ref = doc(db, COLLECTION_NAME, task.id);
 
-  // 🔸 Scrub all `undefined` values, because Firestore does not allow them.
-  //    (null is OK, missing field is OK; only `undefined` is forbidden.)
+  //   `undefined` is not allowed.
   const cleaned: any = { ...task };
   Object.keys(cleaned).forEach((key) => {
     if (cleaned[key] === undefined) {
@@ -76,7 +75,7 @@ export async function upsertTaskForUser(task: Task): Promise<void> {
   await setDoc(ref, cleaned, { merge: true });
 }
 
-// 🔹 Delete a single task document from Firestore by its id
+//  Delete a single task document from Firestore by its id
 export async function deleteTaskForUser(taskId: string): Promise<void> {
   if (!taskId) return;
 
