@@ -138,6 +138,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10, // spacing between buttons
+    gap: 10,
   },
 });

@@ -49,9 +49,7 @@ export default function HomeScreen() {
     ? allTasks.filter((t) => t.ownerEmail === currentUserEmail)
     : [];
 
-  // ----------------------------------------------------------
   // Logout
-  // ----------------------------------------------------------
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -60,9 +58,7 @@ export default function HomeScreen() {
     router.replace("/(auth)");
   };
 
-  // ----------------------------------------------------------
   // Apply filters
-  // ----------------------------------------------------------
   let displayTasks = [...tasks];
 
   if (filter === "today") {
@@ -101,10 +97,6 @@ export default function HomeScreen() {
         : weight[b.priority] - weight[a.priority]
     );
   }
-
-  // ----------------------------------------------------------
-  // UI
-  // ----------------------------------------------------------
   return (
     <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
       {/* HEADER */}

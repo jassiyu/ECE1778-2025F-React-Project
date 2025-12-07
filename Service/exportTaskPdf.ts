@@ -84,10 +84,10 @@ export async function exportTaskToPdf(task: Task) {
   try {
     const html = await buildHtml(task);
 
-    // 1. Generate PDF
+    // Generate PDF
     const { uri } = await Print.printToFileAsync({ html });
 
-    // 2. Share via system sheet
+    // Share via system sheet
     const canShare = await Sharing.isAvailableAsync();
     if (canShare) {
       await Sharing.shareAsync(uri, {

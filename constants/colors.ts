@@ -1,6 +1,6 @@
 export const colors = {
   // Backgrounds
-  background: "#F7F8FA",      // Softer, modern background
+  background: "#F7F8FA",
   card: "#FFFFFF",
 
   // Text

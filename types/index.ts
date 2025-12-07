@@ -8,6 +8,5 @@ export interface Task {
   imageUri?: string | null;
   reminderId?: string | null;
   reminderOffset?: number | null;
-  // ⭐ 新增：这个任务属于哪个用户
   ownerEmail: string;
 }

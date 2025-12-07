@@ -1,7 +1,7 @@
 // Service/weatherApi.ts
 const BASE_URL = "https://api.open-meteo.com/v1/forecast";
 
-// Toronto coordinates as default; you can change them
+// Toronto coordinates as default
 const DEFAULT_LAT = 43.65107;
 const DEFAULT_LON = -79.347015;
 

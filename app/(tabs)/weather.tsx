@@ -236,7 +236,6 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 
-  // City selector
   cityRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -269,8 +268,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: 12,
   },
-
-  // Current weather
   currentBox: {
     backgroundColor: colors.card,
     borderRadius: 16,
@@ -301,16 +298,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
   },
-
-  // Sections
   sectionTitle: {
     ...textStyles.h3,
     alignSelf: "flex-start",
     marginBottom: 8,
     marginTop: 8,
   },
-
-  // Hourly
   hourlyRow: {
     flexDirection: "row",
     width: "100%",

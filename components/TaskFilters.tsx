@@ -118,7 +118,6 @@ export default function TaskFilters({
           style={styles.modalBg}
           onPress={() => setSortModalVisible(false)}
         >
-          {/* IMPORTANT: inner Pressable to STOP touch propagation */}
           <Pressable style={styles.modalBox} onPress={() => {}}>
             
             <Pressable

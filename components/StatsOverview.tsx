@@ -1,6 +1,4 @@
 import { View, Text, StyleSheet } from "react-native";
-import { useSelector } from "react-redux";
-import { RootState } from "../store/store";
 import { colors } from "../constants/colors";
 import { Task } from "../types";   
 

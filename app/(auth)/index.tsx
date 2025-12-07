@@ -86,7 +86,7 @@ export default function AuthScreen() {
     }, 0);
   };
 
-  // --------------------- local login and sign up ---------------------
+  // local login and sign up
   const handleAuthSubmit = async () => {
     setError(null);
 
@@ -97,7 +97,7 @@ export default function AuthScreen() {
 
     const users = await loadUsers();
 
-    // --- SIGN UP MODE (local AsyncStorage only) ---
+    // SIGN UP MODE (local AsyncStorage only)
     if (authMode === "signup") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -133,7 +133,7 @@ export default function AuthScreen() {
       return;
     }
 
-    // --- LOGIN MODE (local AsyncStorage) ---
+    // LOGIN MODE (local AsyncStorage)
     if (authMode === "login") {
       if (!users[email]) {
         setError(
@@ -159,7 +159,7 @@ export default function AuthScreen() {
     }
   };
 
-  // --------------------- Firebase LOGIN ---------------------
+  // Firebase LOGIN
   const handleFirebaseLogin = async () => {
     setError(null);
 
@@ -229,7 +229,7 @@ export default function AuthScreen() {
     }
   };
 
-  // --------------------- Firebase SIGN UP ---------------------
+  // Firebase SIGN UP
   const handleFirebaseSignup = async () => {
     setError(null);
 
@@ -306,7 +306,7 @@ export default function AuthScreen() {
     }
   };
 
-  // ---------------------- delete all ----------------------
+  // delete all local users and tasks
   const handleClearAllUsers = async () => {
     Alert.alert(
       "Confirm Delete",
@@ -341,7 +341,6 @@ export default function AuthScreen() {
     );
   };
 
-  // ---------------------------- UI ----------------------------
   return (
     <SafeAreaView style={[globalStyles.container, { flex: 1 }]}>
       <Text style={textStyles.h1}>Welcome</Text>
@@ -443,7 +442,7 @@ export default function AuthScreen() {
           </Text>
         </TouchableOpacity>
 
-        {/* Firebase按钮 */}
+        {/* Firebase buttons */}
         <>
           <View style={styles.separator} />
           <PrimaryButton

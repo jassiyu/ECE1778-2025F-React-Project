@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 10,
     gap: 10,
-    flexWrap: "wrap", // in case it's tight on small screens
+    flexWrap: "wrap",
   },
   button: {
     flex: 1,

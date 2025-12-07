@@ -74,9 +74,7 @@ export default function LoginScreenContent() {
     router.replace("/");
   };
 
-  // -----------------------
   // LOCAL LOGIN
-  // -----------------------
   const handleLocalLogin = async () => {
     setError(null);
 
@@ -97,9 +95,7 @@ export default function LoginScreenContent() {
     requestNotificationPermission().then(scheduleDailyReminder);
   };
 
-  // -----------------------
   // LOCAL SIGN UP
-  // -----------------------
   const handleLocalSignup = async () => {
     setError(null);
 
@@ -122,9 +118,7 @@ export default function LoginScreenContent() {
     setAuthMode("login");
   };
 
-  // -----------------------
   // FIREBASE LOGIN / SIGNUP
-  // -----------------------
   const handleFirebase = async () => {
     setError(null);
 

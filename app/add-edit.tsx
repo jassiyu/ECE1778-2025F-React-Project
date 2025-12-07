@@ -191,7 +191,7 @@ export default function AddEditScreen() {
     // Always include reminderOffset (null = No Reminder)
     payload.reminderOffset = reminderOffset;
 
-    // ---- Update Redux ----
+    // Update Redux
     if (task) {
       // Editing existing task
       dispatch(updateTask({ id: task.id, updated: payload }));
@@ -204,7 +204,7 @@ export default function AddEditScreen() {
       dispatch(addTask(newTask as any));
     }
 
-    // ---- Sync to Firestore for Firebase-auth users ----
+    // Sync to Firestore for Firebase-auth users
     const currentUser = auth.currentUser;
     if (currentUser && currentUser.email === ownerEmail) {
       const fullTask: Task = {
