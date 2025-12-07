@@ -1,4 +1,42 @@
-expo-env.d.ts
+# macOS
 .DS_Store
+
+# Node
 node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Expo
+.expo/
+.expo-shared/
+
+# TypeScript build
+dist/
+build/
+
+# React Native Metro
+metro-cache/
+cache/
+
+# Android build outputs
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+*.apk
+*.keystore
+
+# iOS build outputs
+ios/Pods/
+ios/build/
+ios/DerivedData/
+ios/*.xcworkspace
+ios/*.xcuserstate
+
+# Device logs
+*.log
+
+# Misc
 package-lock.json
+expo-env.d.ts
