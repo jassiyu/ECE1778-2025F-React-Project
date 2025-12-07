@@ -48,7 +48,7 @@ Collectively, these objectives are intended to guide the development of a comple
 
 ---
 
-# Techincal Stack
+# Technical Stack
 
 ### **1. Navigation – Expo Router**
 
@@ -473,6 +473,22 @@ Each day card shows:
 - Weather icon  
 - Precipitation probability
 
+
+## Notifications and Reminders
+
+<img src="UserGuideScreenshot/Notification.JPG" width="300" />
+
+The app supports two types of local notifications:
+
+1. **Daily Reminder**
+   - Every day at **9:00 AM**, the app schedules a local notification encouraging the user to review their tasks.
+   - This is automatically set up after the user has granted notification permission.
+
+2. **Due-Time Reminder**
+   - When creating or editing a task, users can enable a **Reminder** before the due time.
+   - The app schedules a local notification shortly before the task’s due date/time.
+   - This helps users remember important deadlines without constantly checking the app.
+
 ---
 
 # Development Guide
@@ -496,7 +512,7 @@ Project stack: Expo SDK 54, React Native 0.81.5, TypeScript 5.9, Expo Router v6,
 
 ```sh
 git clone https://github.com/jassiyu/ECE1778-2025F-React-Project.git
-cd collaborative-task-manager
+cd ECE1778-2025F-React-Project
 ```
 
 ## 3. Installing Dependencies
